@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const entries = await getCollection('journal', ({ data }) => !data.draft);
+const sortedEntries = entries.sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<BaseLayout title="Journal — Richard">
+  <main>
+    <a href="/">← Home</a>
+    <h1>Journal</h1>
+    <p>Notes, ideas, and things learned while building.</p>
+    {sortedEntries.length > 0 ? (
+      <ul>
+        {sortedEntries.map((entry) => (
+          <li>
+            <a href={`/journal/${entry.id}/`}>{entry.data.title}</a>
+            <p>{entry.data.description}</p>
+            <time datetime={entry.data.pubDate.toISOString()}>
+              {entry.data.pubDate.toLocaleDateString('en', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </time>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p>No published entries yet.</p>
+    )}
+  </main>
+</BaseLayout>
+
+<style>
+  main {
+    width: min(100% - 3rem, 48rem);
+    margin: 0 auto;
+    padding: 4rem 0;
+  }
+
+  h1 {
+    margin-top: 4rem;
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    letter-spacing: -0.06em;
+  }
+
+  li {
+    margin: 2rem 0;
+  }
+
+  li p,
+  time {
+    color: #a6a6a2;
+  }
+</style>

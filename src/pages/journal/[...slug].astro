@@ -1,0 +1,63 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('journal', ({ data }) => !data.draft);
+
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<BaseLayout title={`${entry.data.title} — Journal`} description={entry.data.description}>
+  <main>
+    <a href="/journal/">← Journal</a>
+    <article>
+      <p class="eyebrow">
+        {entry.data.pubDate.toLocaleDateString('en', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        })}
+      </p>
+      <h1>{entry.data.title}</h1>
+      <p class="description">{entry.data.description}</p>
+      <Content />
+    </article>
+  </main>
+</BaseLayout>
+
+<style>
+  main {
+    width: min(100% - 3rem, 48rem);
+    margin: 0 auto;
+    padding: 4rem 0;
+  }
+
+  article {
+    margin-top: 5rem;
+    line-height: 1.75;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    letter-spacing: -0.06em;
+    line-height: 1;
+  }
+
+  .eyebrow,
+  .description {
+    color: #a6a6a2;
+  }
+
+  :global(article img) {
+    max-width: 100%;
+    height: auto;
+  }
+</style>

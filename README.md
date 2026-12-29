@@ -1,26 +1,46 @@
+# Personal website
 
-# Kurai021: Portfolio
+A new foundation for [kurai021.github.io](https://kurai021.github.io), built with Astro and Svelte.
 
-## Install the dependencies in the project folder
-```bash
+This branch starts with a deliberately small scaffold. Visual direction, information architecture, and interactive experiences will be developed incrementally.
+
+## Requirements
+
+- Node.js 22.22.0 or newer
+- npm
+
+## Development
+
+```sh
 npm install
-```
-## Install gulp-cli package globally
-```bash
-npm install -g gulp-cli
+npm run dev
 ```
 
-## Compile the Vue.js templates
-```bash
-gulp render
+## Build
+
+```sh
+npm run build
+npm run preview
 ```
 
-## Start the development server
-```bash
-gulp connect
+## Content
+
+Journal entries live in `src/content/journal/` as Markdown files. The collection schema is defined in `src/content.config.ts`.
+
+A post requires:
+
+```yaml
+---
+title: "Post title"
+description: "A short summary."
+pubDate: 2026-12-28
+draft: true
+tags: []
+---
 ```
 
-## Or you can do the two last steps in one step
-```bash
-gulp watch
-```
+Set `draft: false` (or omit the field) to include a post in the generated journal.
+
+## Project guidance
+
+Read [AGENTS.md](./AGENTS.md) before making substantial changes. It records the current intent, constraints, open questions, and the gradual design-development path.
