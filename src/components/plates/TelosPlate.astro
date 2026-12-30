@@ -1,0 +1,381 @@
+---
+const X0 = 60;
+const X1 = 940;
+const xOf = (pos: number) => X0 + ((pos - 1) / 1272) * (X1 - X0);
+
+const baseline = 170;
+
+const regions = [
+  { key: 'rbd', label: 'RBD', range: '319–541', x: xOf(319), width: xOf(541) - xOf(319), y: 66, height: 104 },
+  { key: 'rbm', label: 'RBM', range: '437–508', x: xOf(437), width: xOf(508) - xOf(437), y: 88, height: 82 },
+  { key: 'furin', label: 'Furin', range: '681–685', x: xOf(681) - 2, width: 8, y: 66, height: 104 },
+];
+
+const sites = [
+  { label: 'L452R', pos: 452, row: 0 },
+  { label: 'E484A', pos: 484, row: 1 },
+  { label: 'N501Y', pos: 501, row: 2 },
+  { label: 'P681H', pos: 681, row: 1 },
+];
+
+const ticks = Array.from({ length: 127 }, (_, i) => {
+  const x = X0 + i * ((X1 - X0) / 126);
+  const h = 6 + Math.abs(Math.sin(i * 0.37) * 9) + Math.abs(Math.cos(i * 0.13) * 5);
+  return { x, h };
+});
+
+const axisLabels = [
+  { pos: 1, text: '1' },
+  { pos: 319, text: '319' },
+  { pos: 541, text: '541' },
+  { pos: 681, text: '681' },
+  { pos: 1273, text: '1273' },
+];
+
+const axisRows = [1, 61, 121, 181, 241, 301, 361, 421, 481, 541, 601, 661, 721, 781, 841, 901, 961, 1021, 1081, 1141, 1201, 1261];
+
+const sequenceStart = 'MFVFLVLLPLVSSQCVNLTTRTQLPPAYTNSFTRGVYYPDKVFRSSVLHSTQDLFLPFFS';
+const sequenceEnd = 'LQELGKYEQYIKWPWYIWLGFIAGLIAIVMVTIMLCCMTSCCSCLKGCCSCGSCCKFDEDDSEPVLKGVKLHYT';
+---
+
+<figure class="plate">
+  <div class="plate__bar">
+    <span>Plate 02 · <strong>Schematic</strong></span>
+    <span class="plate__bar-accent">Illustrative — not measured data</span>
+  </div>
+
+  <div class="plate__stage telos-stage">
+    <div class="telos-stage__hud">
+      <div>
+        <span>Protein</span>
+        <strong>Spike · 1,273 aa</strong>
+      </div>
+      <div>
+        <span>Reading</span>
+        <strong>ESM-2 · residue context</strong>
+      </div>
+      <div>
+        <span>Focus regions</span>
+        <strong>RBD · RBM · Furin</strong>
+      </div>
+    </div>
+
+    <svg
+      class="telos-stage__svg"
+      viewBox="0 0 1000 300"
+      role="img"
+      aria-label="Schematic map of the spike protein sequence from residue 1 to 1273. It marks the receptor-binding domain 319 to 541, the receptor-binding motif 437 to 508, the Furin site 681 to 685, and the positions 452, 484, 501 and 681. This is an illustration, not measured data."
+    >
+      <defs>
+        <linearGradient id="telos-scan-fill" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#37e2be" stop-opacity="0"></stop>
+          <stop offset="0.5" stop-color="#37e2be" stop-opacity="0.22"></stop>
+          <stop offset="1" stop-color="#37e2be" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+
+      <!-- Region bands -->
+      {regions.map((region) => (
+        <g>
+          <rect
+            x={region.x}
+            y={region.y}
+            width={region.width}
+            height={region.height}
+            fill={region.key === 'furin' ? '#ffd166' : '#37e2be'}
+            fill-opacity={region.key === 'rbm' ? 0.25 : region.key === 'rbd' ? 0.1 : 0.85}
+            stroke={region.key === 'furin' ? '#ffd166' : '#37e2be'}
+            stroke-opacity={region.key === 'rbd' ? 0.45 : 0.8}
+            stroke-width="1"
+          ></rect>
+          {region.key !== 'furin' && (
+            <text
+              x={region.key === 'rbd' ? region.x + 8 : region.x + 6}
+              y={region.key === 'rbd' ? region.y + 16 : region.y + 16}
+              fill={region.key === 'rbd' ? '#37e2be' : '#dcf6ee'}
+              font-family="IBM Plex Mono, monospace"
+              font-size="9"
+              letter-spacing="1.6"
+            >
+              {region.label} {region.range}
+            </text>
+          )}
+        </g>
+      ))}
+      <text x={xOf(681) + 12} y="82" fill="#ffd166" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="1.6">
+        FURIN 681–685
+      </text>
+
+      <!-- Residue ticks -->
+      {ticks.map((tick) => (
+        <line
+          x1={tick.x}
+          x2={tick.x}
+          y1={baseline}
+          y2={baseline - tick.h}
+          stroke="#37e2be"
+          stroke-opacity="0.4"
+          stroke-width="1.4"
+        ></line>
+      ))}
+
+      <!-- Baseline -->
+      <line x1={X0} x2={X1} y1={baseline} y2={baseline} stroke="#dcf6ee" stroke-opacity="0.3" stroke-width="1"></line>
+      {axisLabels.map((label) => (
+        <g>
+          <line x1={xOf(label.pos)} x2={xOf(label.pos)} y1={baseline} y2={baseline + 6} stroke="#dcf6ee" stroke-opacity="0.4"></line>
+          <text
+            x={xOf(label.pos)}
+            y={baseline + 20}
+            fill="#7da79d"
+            font-family="IBM Plex Mono, monospace"
+            font-size="9"
+            letter-spacing="1"
+            text-anchor={label.pos === 1 ? 'start' : label.pos === 1273 ? 'end' : 'middle'}
+          >
+            {label.text}
+          </text>
+        </g>
+      ))}
+
+      <!-- Critical sites studied -->
+      {sites.map((site) => {
+        const sx = xOf(site.pos);
+        const labelY = 244 + site.row * 20;
+        return (
+          <g>
+            <line x1={sx} x2={sx} y1={baseline} y2={labelY - 12} stroke="#ffd166" stroke-opacity="0.5" stroke-dasharray="2 4"></line>
+            <circle cx={sx} cy={baseline} r="4" fill="#ffd166"></circle>
+            <circle cx={sx} cy={baseline} r="9" fill="none" stroke="#ffd166" stroke-opacity="0.4"></circle>
+            <text
+              x={sx}
+              y={labelY}
+              fill="#e9fbf5"
+              font-family="IBM Plex Mono, monospace"
+              font-size="10"
+              letter-spacing="1.4"
+              text-anchor={site.pos === 681 ? 'start' : 'middle'}
+            >
+              {site.label}
+            </text>
+          </g>
+        );
+      })}
+
+      <!-- Scanning highlight (decorative) -->
+      <g class="telos-scan">
+        <rect x="0" y="58" width="44" height="152" fill="url(#telos-scan-fill)"></rect>
+        <line x1="22" y1="58" x2="22" y2="210" stroke="#37e2be" stroke-opacity="0.55"></line>
+      </g>
+    </svg>
+
+    <div class="telos-axis" aria-hidden="true">
+      {axisRows.map((n) => (
+        <span>{n}</span>
+      ))}
+    </div>
+
+    <div class="telos-seq" aria-hidden="true">
+      <div class="telos-seq__track">
+        <span>{sequenceStart} <i>···</i> {sequenceEnd}</span>
+        <span>{sequenceStart} <i>···</i> {sequenceEnd}</span>
+      </div>
+    </div>
+
+    <ul class="telos-legend">
+      <li><span class="swatch swatch--rbd"></span>RBD 319–541</li>
+      <li><span class="swatch swatch--rbm"></span>RBM 437–508</li>
+      <li><span class="swatch swatch--furin"></span>Furin 681–685</li>
+      <li><span class="swatch swatch--site"></span>Sites studied: 452 · 484 · 501 · 681</li>
+      <li class="telos-legend__note">Schematic illustration of the Telos-S concept</li>
+    </ul>
+  </div>
+
+  <figcaption class="plate__caption">
+    <span>
+      A schematic of the idea behind Telos-S: read each residue in structural context, weigh critical
+      zones differently, and treat the output as an <em>exploratory signal for human review</em>.
+    </span>
+    <span class="plate__note">Diagram, not data</span>
+  </figcaption>
+</figure>
+
+<style>
+  .telos-stage {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1rem, 2vw, 1.5rem);
+    overflow: hidden;
+    background:
+      radial-gradient(70% 90% at 20% 0%, rgba(55, 226, 190, 0.12), transparent 60%),
+      linear-gradient(160deg, #06201e, #03100f 75%);
+  }
+
+  .telos-stage__hud {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--world-line);
+  }
+
+  .telos-stage__hud div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .telos-stage__hud span {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--world-muted);
+  }
+
+  .telos-stage__hud strong {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--world-ink);
+  }
+
+  .telos-stage__svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .telos-scan {
+    transform: translateX(40px);
+  }
+
+  .telos-axis {
+    display: none;
+  }
+
+  .telos-seq {
+    overflow: hidden;
+    padding-block: 0.6rem;
+    border-top: 1px solid var(--world-line);
+    border-bottom: 1px solid var(--world-line);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.2em;
+    color: var(--world-accent);
+    opacity: 0.8;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .telos-seq__track {
+    display: flex;
+    width: max-content;
+    white-space: nowrap;
+  }
+
+  .telos-seq__track span {
+    padding-right: 3rem;
+  }
+
+  .telos-seq__track i {
+    font-style: normal;
+    color: var(--world-ink);
+    opacity: 0.5;
+    padding-inline: 0.6rem;
+  }
+
+  .telos-legend {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 1.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--world-muted);
+  }
+
+  .telos-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .telos-legend__note {
+    margin-left: auto;
+    color: var(--world-accent);
+  }
+
+  .swatch {
+    width: 9px;
+    height: 9px;
+    display: inline-block;
+    flex: none;
+  }
+
+  .swatch--rbd {
+    border: 1px solid #37e2be;
+    background: rgba(55, 226, 190, 0.12);
+  }
+
+  .swatch--rbm {
+    background: rgba(55, 226, 190, 0.55);
+  }
+
+  .swatch--furin {
+    background: #ffd166;
+  }
+
+  .swatch--site {
+    border-radius: 50%;
+    background: #ffd166;
+  }
+
+  @media (max-width: 720px) {
+    .telos-stage__hud {
+      grid-template-columns: 1fr;
+      gap: 0.6rem;
+    }
+
+    .telos-stage__hud div {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .telos-legend__note {
+      margin-left: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .telos-scan {
+      animation: telos-scan 11s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+    }
+
+    .telos-seq__track {
+      animation: telos-marquee 46s linear infinite;
+    }
+  }
+
+  @keyframes telos-scan {
+    from {
+      transform: translateX(40px);
+    }
+    to {
+      transform: translateX(880px);
+    }
+  }
+
+  @keyframes telos-marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

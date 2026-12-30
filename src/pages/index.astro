@@ -1,57 +1,536 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Counter from '../components/Counter.svelte';
+import OrganismCanvas from '../components/OrganismCanvas.svelte';
+import WorkIndex from '../components/WorkIndex.svelte';
+import { getJournalCards, getWorkCards } from '../lib/content';
+import { formatDate, pad } from '../lib/format';
+
+const work = await getWorkCards();
+const allJournal = await getJournalCards();
+const journal = allJournal.slice(0, 3);
 ---
 
-<BaseLayout
-  title="Richard — Independent Software Developer"
-  description="Software, products, experiments, and writing."
->
-  <main>
-    <p class="eyebrow">INDEPENDENT DIGITAL PRACTICE · WORK IN PROGRESS</p>
-    <h1>A new foundation.</h1>
-    <p class="intro">
-      This is the starting point for a personal site about software, products,
-      experiments, and ideas.
-    </p>
-    <Counter client:load />
-    <nav aria-label="Main navigation">
-      <a href="/journal/">Journal</a>
-    </nav>
+<BaseLayout>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero__inner">
+        <div class="hero__copy">
+          <p class="hero__eyebrow eyebrow">
+            <span class="eyebrow__dot" aria-hidden="true"></span>
+            Richard Armuelles · Independent software developer
+          </p>
+          <h1 id="hero-title" class="hero__title display">
+            <span class="hero__line"><span>Ideas,</span></span>
+            <span class="hero__line"><span>made to</span></span>
+            <span class="hero__line"><span><em>run.</em></span></span>
+          </h1>
+          <p class="hero__lede">
+            I’m Richard Armuelles, a product builder and software developer in Panamá. I take ideas
+            from first sketch to working software — designing the interface, writing the code, and
+            staying until it does what it promised.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--solid" href="#work">
+              See selected work <span class="btn__arrow" aria-hidden="true">↓</span>
+            </a>
+            <a class="btn" href="/journal/">
+              Read the journal <span class="btn__arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero__figure">
+          <OrganismCanvas client:load />
+        </div>
+
+        <dl class="hero__meta">
+          <div>
+            <dt>Base</dt>
+            <dd>Panamá · UTC−5</dd>
+          </div>
+          <div>
+            <dt>Practice</dt>
+            <dd>Software · Product · Design</dd>
+          </div>
+          <div>
+            <dt>Focus</dt>
+            <dd>Writing tools, research, small systems</dd>
+          </div>
+          <div>
+            <dt>Index</dt>
+            <dd>{pad(work.length)} projects · {pad(allJournal.length)} notes</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section position" aria-labelledby="position-title">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <span class="eyebrow"><span class="eyebrow__num">01</span> Position</span>
+          <span class="section-head__rule"></span>
+          <span class="section-head__meta">Independent · Panamá</span>
+        </div>
+        <div class="position__grid">
+          <h2 id="position-title" class="position__statement display" data-reveal>
+            Most software is either clever or useful. The interesting work is making it both —
+            <em>and finishing it.</em>
+          </h2>
+          <div class="position__copy" data-reveal style="--reveal-delay: 120ms">
+            <p>
+              I work across the whole arc of a product: understanding the problem, shaping the
+              interface, writing the code, and staying until it runs the way it should. Design and
+              engineering aren’t separate stages to me; they’re the same conversation at different
+              zoom levels.
+            </p>
+            <p>
+              That usually starts with a small question. Can a writing tool respect your files and
+              still feel effortless? Can a newly deposited sequence be read for structure before the
+              labels catch up? What happens when a game is played with your whole body — or when a
+              desktop pet actually has to think?
+            </p>
+            <a class="link-arrow" href="/about/">
+              More about how I work <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section work" id="work" aria-labelledby="work-title">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <span class="eyebrow"><span class="eyebrow__num">02</span> Selected work</span>
+          <span class="section-head__rule"></span>
+          <a class="section-head__link link-arrow" href="/work/">
+            All work <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <h2 id="work-title" class="visually-hidden">Selected work</h2>
+        <WorkIndex client:idle items={work} />
+      </div>
+    </section>
+
+    <section class="section journal" id="journal" aria-labelledby="journal-title">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <span class="eyebrow"><span class="eyebrow__num">03</span> From the journal</span>
+          <span class="section-head__rule"></span>
+          <a class="section-head__link link-arrow" href="/journal/">
+            All entries <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="journal__intro" data-reveal>
+          <h2 id="journal-title" class="journal__title display">
+            Field notes on software, products, <em>and making things work.</em>
+          </h2>
+          <p>
+            Occasional writing about the craft and mechanics of building: design decisions,
+            engineering notes, and the honest middle of a project.
+          </p>
+        </div>
+
+        <div class="journal__grid">
+          {journal.map((post, i) => (
+            <article class="post-card" data-reveal style={`--reveal-delay: ${i * 90}ms`}>
+              <a class="post-card__link" href={post.href}>
+                <div class="post-card__top">
+                  <span class="post-card__index">N° {pad(i + 1)}</span>
+                  {post.placeholder ? (
+                    <span class="tag tag--signal">Sample entry</span>
+                  ) : (
+                    <span class="tag">{post.tags[0] ?? 'Note'}</span>
+                  )}
+                </div>
+                <time class="post-card__date" datetime={post.pubDate.toISOString()}>
+                  {formatDate(post.pubDate)}
+                </time>
+                <h3 class="post-card__title display">{post.title}</h3>
+                <p class="post-card__desc">{post.description}</p>
+                <div class="post-card__foot">
+                  <span>{post.readingMinutes} min read</span>
+                  <span class="post-card__read">Read <span aria-hidden="true">→</span></span>
+                </div>
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
   </main>
 </BaseLayout>
 
 <style>
-  main {
-    width: min(100% - 3rem, 70rem);
-    margin: 0 auto;
-    padding: clamp(5rem, 14vw, 12rem) 0;
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100svh - var(--header-h));
+    padding-block: clamp(2.5rem, 5vh, 4.5rem) 1.6rem;
+    overflow: hidden;
   }
 
-  .eyebrow {
-    color: #c7f464;
-    font-size: 0.75rem;
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -18%;
+    right: -12%;
+    width: min(70vw, 62rem);
+    aspect-ratio: 1;
+    background: radial-gradient(circle, rgba(255, 90, 42, 0.09), transparent 62%);
+    pointer-events: none;
+  }
+
+  .hero__inner {
+    position: relative;
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    align-items: center;
+    align-content: center;
+    column-gap: clamp(2rem, 5vw, 5.5rem);
+    row-gap: clamp(2.25rem, 4.5vw, 3.25rem);
+  }
+
+  .hero__eyebrow {
+    animation: fade-up 0.9s var(--ease) both;
+    color: var(--paper-2);
+  }
+
+  .hero__title {
+    margin-top: clamp(1rem, 2vw, 1.6rem);
+    font-size: clamp(3.4rem, 1.4rem + 8.3vw, 8.75rem);
+    line-height: 0.86;
+    letter-spacing: -0.032em;
+  }
+
+  .hero__line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.09em;
+    margin-bottom: -0.07em;
+  }
+
+  .hero__line > span {
+    display: block;
+    animation: line-in 1.05s var(--ease) both;
+  }
+
+  .hero__line:nth-child(1) > span {
+    animation-delay: 0.06s;
+  }
+
+  .hero__line:nth-child(2) > span {
+    animation-delay: 0.16s;
+  }
+
+  .hero__line:nth-child(3) > span {
+    animation-delay: 0.26s;
+  }
+
+  .hero__title em {
+    color: var(--signal);
+    padding-right: 0.08em;
+  }
+
+  .hero__lede {
+    margin-top: clamp(1.35rem, 2.3vw, 2rem);
+    max-width: 35rem;
+    font-size: clamp(1rem, 0.94rem + 0.32vw, 1.2rem);
+    line-height: 1.62;
+    color: var(--paper-2);
+    animation: fade-up 0.9s var(--ease) 0.42s both;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: clamp(1.5rem, 2.6vw, 2.25rem);
+    animation: fade-up 0.9s var(--ease) 0.54s both;
+  }
+
+  .hero__figure {
+    min-width: 0;
+    animation: fade-up 1.1s var(--ease) 0.32s both;
+  }
+
+  .hero__meta {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem clamp(1rem, 3vw, 3rem);
+    margin-top: auto;
+    padding-top: 1.05rem;
+    border-top: 1px solid var(--line);
+    animation: fade-up 0.9s var(--ease) 0.66s both;
+  }
+
+  .hero__meta dt {
+    font-family: var(--font-mono);
+    font-size: 0.588rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-bottom: 0.3rem;
+  }
+
+  .hero__meta dd {
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--paper-2);
+  }
+
+  @keyframes line-in {
+    from {
+      transform: translateY(112%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ---------- Position ---------- */
+  .position__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.78fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: end;
+  }
+
+  .position__statement {
+    font-size: clamp(2.15rem, 1.15rem + 3.8vw, 4.7rem);
+    line-height: 1.04;
+    letter-spacing: -0.024em;
+    color: var(--paper);
+    max-width: 19ch;
+  }
+
+  .position__statement em {
+    color: var(--signal);
+  }
+
+  .position__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+    align-items: flex-start;
+    padding-bottom: 0.5rem;
+  }
+
+  .position__copy p {
+    color: var(--paper-2);
+    font-size: 0.98rem;
+    line-height: 1.72;
+  }
+
+  .position__copy .link-arrow {
+    margin-top: 0.6rem;
+  }
+
+  /* ---------- Work ---------- */
+  .section-head__link {
+    border-bottom-color: transparent;
+    padding-bottom: 0;
+  }
+
+  .section-head__link:hover {
+    border-bottom-color: transparent;
+  }
+
+  /* ---------- Journal ---------- */
+  .journal__intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: end;
+    margin-bottom: clamp(2.25rem, 4.5vw, 3.75rem);
+  }
+
+  .journal__title {
+    font-size: clamp(2.1rem, 1.25rem + 3.1vw, 4rem);
+    line-height: 1.02;
+    letter-spacing: -0.024em;
+    max-width: 19ch;
+  }
+
+  .journal__title em {
+    color: var(--paper-2);
+  }
+
+  .journal__intro p {
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 34ch;
+    padding-bottom: 0.4rem;
+  }
+
+  .journal__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.6rem, 3vw, 3rem);
+  }
+
+  .post-card {
+    display: flex;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .post-card__link {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding-top: 1.15rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .post-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .post-card__index {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
     letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
   }
 
-  h1 {
-    max-width: 12ch;
-    margin: 1.5rem 0;
-    font-size: clamp(3rem, 9vw, 7rem);
-    font-weight: 500;
-    letter-spacing: -0.07em;
-    line-height: 0.95;
+  .post-card__date {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
-  .intro {
-    max-width: 38rem;
-    margin-bottom: 3rem;
-    color: #b8b7b1;
-    font-size: clamp(1rem, 2vw, 1.25rem);
-    line-height: 1.6;
+  .post-card__title {
+    margin-top: 0.6rem;
+    font-size: clamp(1.65rem, 1.3rem + 1vw, 2.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.018em;
+    transition: color 0.3s ease;
+    text-wrap: balance;
   }
 
-  nav {
-    margin-top: 4rem;
+  .post-card__link:hover .post-card__title,
+  .post-card__link:focus-visible .post-card__title {
+    color: var(--signal);
+  }
+
+  .post-card__desc {
+    margin-top: 0.85rem;
+    font-size: 0.9rem;
+    line-height: 1.62;
+    color: var(--muted);
+    flex: 1;
+  }
+
+  .post-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.45rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .post-card__read {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--paper);
+  }
+
+  .post-card__read span {
+    transition: transform 0.3s var(--ease);
+  }
+
+  .post-card__link:hover .post-card__read span,
+  .post-card__link:focus-visible .post-card__read span {
+    transform: translateX(4px);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1000px) {
+    .hero {
+      min-height: auto;
+      padding-top: 2.75rem;
+    }
+
+    .hero__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .hero__figure {
+      max-width: 40rem;
+      width: 100%;
+    }
+
+    .hero__meta {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 1.1rem;
+    }
+
+    .position__grid,
+    .journal__intro {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+
+    .position__statement {
+      max-width: 20ch;
+    }
+
+    .position__copy {
+      max-width: 40rem;
+    }
+
+    .journal__grid {
+      grid-template-columns: 1fr;
+      gap: 2.25rem;
+    }
+
+    .journal__intro p {
+      max-width: 42ch;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .hero__title {
+      font-size: clamp(3.3rem, 16.5vw, 5rem);
+    }
+
+    .hero__meta dd {
+      font-size: 0.78rem;
+    }
+
+    .section-head__meta {
+      display: none;
+    }
   }
 </style>

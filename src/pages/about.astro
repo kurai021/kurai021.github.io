@@ -1,0 +1,644 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NodeMark from '../components/NodeMark.astro';
+import { getWorkCards } from '../lib/content';
+import { pad } from '../lib/format';
+import { site } from '../lib/site';
+
+const work = await getWorkCards();
+
+const principles = [
+  {
+    n: '01',
+    title: 'Carry the whole arc',
+    body: 'I’d rather carry a product from first sketch to shipped build than hand off a slice. Product decisions, interface design, application code, packaging and deployment are one continuous job.',
+  },
+  {
+    n: '02',
+    title: 'Local-first where it matters',
+    body: 'Software should keep working when the network doesn’t, and your files should stay yours. That is an architectural decision before it is a tagline.',
+  },
+  {
+    n: '03',
+    title: 'Say exactly what it is',
+    body: 'A research prototype is labelled a prototype. A simplified simulation is labelled a simulation. Claiming less than you can prove is part of the craft, not a disclaimer bolted on at the end.',
+  },
+  {
+    n: '04',
+    title: 'Finish',
+    body: 'A smaller thing that installs, runs and gets used beats an ambitious thing that almost exists. Finishing is where most of the learning happens.',
+  },
+];
+---
+
+<BaseLayout
+  title="About — Richard Armuelles"
+  description="Richard Armuelles is an independent software developer and product builder in Panamá. Background, working approach, and how to get in touch."
+>
+  <main id="main">
+    <header class="about-head">
+      <div class="container">
+        <p class="eyebrow about-head__eyebrow">
+          <span class="eyebrow__dot" aria-hidden="true"></span>
+          About · Richard Armuelles
+        </p>
+        <div class="about-head__grid">
+          <h1 class="about-head__title display">
+            Product thinking,<br />
+            <em>engineered.</em>
+          </h1>
+          <div class="about-head__side">
+            <p>
+              Independent software developer and product builder in Panamá. I design, code and ship
+              complete applications — and I write down what the process teaches.
+            </p>
+            <a class="link-arrow" href="#contact">
+              Get in touch <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="about-body container">
+      <div class="about-grid">
+        <aside class="id-card" aria-label="Profile summary">
+          <div class="id-card__top">
+            <NodeMark class="id-card__mark" />
+            <span>Index card · 001</span>
+          </div>
+          <div class="id-card__mono" aria-hidden="true">
+            <span class="id-card__initial">R</span><span class="id-card__dot">.</span><span class="id-card__initial id-card__initial--italic">A</span>
+          </div>
+          <dl class="id-card__facts">
+            <div>
+              <dt>Name</dt>
+              <dd>Richard Armuelles</dd>
+            </div>
+            <div>
+              <dt>Role</dt>
+              <dd>Independent software developer &amp; product builder</dd>
+            </div>
+            <div>
+              <dt>Base</dt>
+              <dd>Panamá, Panamá · {site.utcOffset}</dd>
+            </div>
+            <div>
+              <dt>Working on</dt>
+              <dd>HANJI, Telos Genomics, small experiments</dd>
+            </div>
+            <div>
+              <dt>Contact</dt>
+              <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+            </div>
+          </dl>
+          <div class="id-card__foot">
+            <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a href="/journal/">Journal</a>
+          </div>
+        </aside>
+
+        <div class="about-main">
+          <section class="about-section" aria-labelledby="story-title" data-reveal>
+            <div class="about-section__head">
+              <span class="eyebrow"><span class="eyebrow__num">01</span> A short version</span>
+              <span class="about-section__rule"></span>
+            </div>
+            <h2 id="story-title" class="about-section__title display">
+              Software is the craft. <em>Usefulness is the point.</em>
+            </h2>
+            <div class="about-section__prose prose">
+              <p>
+                I’m Richard Armuelles, an independent software developer and product builder based in
+                Panamá. I build complete products — the kind where the interface, the application
+                logic, and the way the thing gets into someone’s hands are one continuous piece of
+                work.
+              </p>
+              <p>
+                My work sits where product thinking meets engineering. <a href="/work/hanji/">HANJI</a>,
+                my Markdown editor for Linux, began with a small irritation: writing tools usually make
+                you choose between seeing your Markdown source and seeing your prose. Building it has
+                meant shaping the interface, writing the application, and handling the unglamorous
+                last mile — packaging, releases and distribution.
+              </p>
+              <p>
+                I’m also drawn to questions that don’t have an obvious product shape yet. Can a
+                protein language model add a useful structural signal to genomic surveillance before
+                labels catch up? What does a connectome feel like when you can poke it? Can a webcam
+                turn your whole body into a game controller? I build those as
+                <a href="/work/">experiments</a>, and I try to be precise about what they do and do
+                not prove.
+              </p>
+            </div>
+          </section>
+
+          <section class="about-section" aria-labelledby="principles-title" data-reveal>
+            <div class="about-section__head">
+              <span class="eyebrow"><span class="eyebrow__num">02</span> How I work</span>
+              <span class="about-section__rule"></span>
+            </div>
+            <h2 id="principles-title" class="about-section__title display">
+              Four habits I keep coming back to.
+            </h2>
+            <ol class="principles">
+              {principles.map((item) => (
+                <li class="principle">
+                  <span class="principle__num" aria-hidden="true">{item.n}</span>
+                  <div class="principle__body">
+                    <h3 class="principle__title">{item.title}</h3>
+                    <p>{item.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section class="about-section" aria-labelledby="now-title" data-reveal>
+            <div class="about-section__head">
+              <span class="eyebrow"><span class="eyebrow__num">03</span> On the bench</span>
+              <span class="about-section__rule"></span>
+            </div>
+            <h2 id="now-title" class="about-section__title display">
+              Things currently <em>taking shape.</em>
+            </h2>
+            <ul class="bench">
+              {work.map((item) => (
+                <li>
+                  <a class="bench__link" href={item.href}>
+                    <span class="bench__num" aria-hidden="true">{pad(item.order)}</span>
+                    <span class="bench__body">
+                      <span class="bench__title display">{item.title}</span>
+                      <span class="bench__kind">{item.kind}</span>
+                      <span class="bench__status">{item.status}</span>
+                    </span>
+                    <span class="bench__arrow" aria-hidden="true">→</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p class="bench__note">
+              Each project page states its status plainly. Some are finished products, some are
+              exploratory prototypes — the distinction matters.
+            </p>
+          </section>
+
+          <section class="about-section about-contact" id="contact" aria-labelledby="contact-title" data-reveal>
+            <div class="about-section__head">
+              <span class="eyebrow"><span class="eyebrow__num">04</span> Working together</span>
+              <span class="about-section__rule"></span>
+            </div>
+            <h2 id="contact-title" class="about-section__title display">
+              Good conversations start <em>with a real problem.</em>
+            </h2>
+            <div class="about-contact__body">
+              <p>
+                I’m interested in conversations about software products, technical problems, and
+                collaborations where product thinking and engineering have to meet. If you’re
+                building something and want a hand carrying it from idea to working software, write
+                to me with a little context and what you’re hoping to make.
+              </p>
+              <div class="about-contact__actions">
+                <a class="btn btn--solid" href={`mailto:${site.email}`}>
+                  {site.email} <span class="btn__arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="btn" href={site.github} target="_blank" rel="noopener noreferrer">
+                  GitHub <span class="btn__arrow" aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  /* ---------- Header ---------- */
+  .about-head {
+    padding-top: clamp(3rem, 7vw, 6rem);
+    padding-bottom: clamp(2.75rem, 5.5vw, 4.5rem);
+  }
+
+  .about-head__eyebrow {
+    color: var(--paper-2);
+  }
+
+  .about-head__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.55fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: end;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .about-head__title {
+    font-size: clamp(3rem, 1.55rem + 6.6vw, 7.6rem);
+    line-height: 0.88;
+    letter-spacing: -0.032em;
+  }
+
+  .about-head__title em {
+    color: var(--signal);
+  }
+
+  .about-head__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.4rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .about-head__side p {
+    color: var(--paper-2);
+    line-height: 1.68;
+    max-width: 34ch;
+  }
+
+  /* ---------- Layout ---------- */
+  .about-body {
+    padding-bottom: clamp(1rem, 3vw, 2rem);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr);
+    gap: clamp(2.25rem, 6vw, 6.5rem);
+    align-items: start;
+    padding-top: clamp(2.25rem, 4.5vw, 3.5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  /* ---------- ID card ---------- */
+  .id-card {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    border: 1px solid var(--line-strong);
+    background:
+      radial-gradient(90% 70% at 80% 0%, rgba(255, 90, 42, 0.12), transparent 65%),
+      linear-gradient(165deg, #13161a, #0b0d10 75%);
+    padding: 1.15rem 1.25rem 1.25rem;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+  }
+
+  .id-card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .id-card__top :global(.id-card__mark) {
+    width: 22px;
+    height: 22px;
+    color: var(--paper);
+  }
+
+  .id-card__mono {
+    display: flex;
+    align-items: baseline;
+    padding-block: 1rem 0.85rem;
+    font-family: var(--font-display);
+    font-size: clamp(4.75rem, 5.5vw, 6.25rem);
+    font-weight: 500;
+    line-height: 0.82;
+    letter-spacing: -0.04em;
+    color: var(--paper);
+  }
+
+  .id-card__dot {
+    color: var(--signal);
+  }
+
+  .id-card__initial--italic {
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .id-card__facts {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .id-card__facts > div {
+    display: grid;
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .id-card__facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+    line-height: 1.9;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .id-card__facts dd {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--paper-2);
+    overflow-wrap: anywhere;
+  }
+
+  .id-card__facts a {
+    color: var(--paper-2);
+    text-decoration-color: var(--signal);
+    text-underline-offset: 0.2em;
+  }
+
+  .id-card__facts a:hover {
+    color: var(--signal);
+  }
+
+  .id-card__foot {
+    display: flex;
+    gap: 1.25rem;
+    padding-top: 0.85rem;
+    margin-top: 0.25rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .id-card__foot a {
+    color: var(--paper-2);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .id-card__foot a:hover {
+    color: var(--signal);
+  }
+
+  /* ---------- Sections ---------- */
+  .about-main {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3.5rem, 7vw, 6rem);
+    min-width: 0;
+  }
+
+  .about-section__head {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .about-section__rule {
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .about-section__title {
+    font-size: clamp(2.1rem, 1.3rem + 2.8vw, 3.9rem);
+    line-height: 1.03;
+    letter-spacing: -0.024em;
+    max-width: 22ch;
+  }
+
+  .about-section__title em {
+    color: var(--signal);
+  }
+
+  .about-section__prose {
+    margin-top: clamp(1.5rem, 3vw, 2.1rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+    max-width: 44rem;
+  }
+
+  .about-section__prose p {
+    margin: 0;
+  }
+
+  /* ---------- Principles ---------- */
+  .principles {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    margin-top: clamp(1.75rem, 3.5vw, 2.75rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .principle {
+    display: flex;
+    gap: 1rem;
+    padding: 1.4rem 1.6rem 1.5rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .principle:nth-child(odd) {
+    border-right: 1px solid var(--line);
+    padding-right: 1.75rem;
+  }
+
+  .principle:nth-child(even) {
+    padding-left: 1.75rem;
+  }
+
+  .principle__num {
+    flex: none;
+    padding-top: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    color: var(--signal);
+  }
+
+  .principle__title {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.012em;
+    color: var(--paper);
+  }
+
+  .principle__body p {
+    margin-top: 0.55rem;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--muted);
+    max-width: 36ch;
+  }
+
+  /* ---------- Bench ---------- */
+  .bench {
+    list-style: none;
+    border-top: 1px solid var(--line);
+    margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+  }
+
+  .bench li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bench__link {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) 2.2rem;
+    gap: 1rem;
+    align-items: center;
+    padding: 1.15rem 0.25rem;
+    color: var(--paper);
+    text-decoration: none;
+  }
+
+  .bench__num {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    color: var(--faint);
+    transition: color 0.25s ease;
+  }
+
+  .bench__body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 1rem;
+    min-width: 0;
+  }
+
+  .bench__title {
+    font-size: clamp(1.55rem, 1.3rem + 1vw, 2.15rem);
+    line-height: 1;
+    transition: color 0.25s ease;
+  }
+
+  .bench__kind,
+  .bench__status {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .bench__status {
+    color: var(--faint);
+  }
+
+  .bench__arrow {
+    justify-self: end;
+    color: var(--muted);
+    transition:
+      color 0.25s ease,
+      transform 0.35s var(--ease);
+  }
+
+  .bench__link:hover .bench__title,
+  .bench__link:focus-visible .bench__title {
+    color: var(--signal);
+  }
+
+  .bench__link:hover .bench__num,
+  .bench__link:focus-visible .bench__num {
+    color: var(--signal);
+  }
+
+  .bench__link:hover .bench__arrow,
+  .bench__link:focus-visible .bench__arrow {
+    color: var(--signal);
+    transform: translateX(4px);
+  }
+
+  .bench__note {
+    margin-top: 1.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.75;
+    color: var(--muted);
+    max-width: 58ch;
+  }
+
+  /* ---------- Contact ---------- */
+  .about-contact {
+    scroll-margin-top: calc(var(--header-h) + 2rem);
+  }
+
+  .about-contact__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.75rem;
+    margin-top: clamp(1.5rem, 3vw, 2.1rem);
+    padding: clamp(1.4rem, 3vw, 2.25rem);
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(80% 120% at 100% 0%, rgba(255, 90, 42, 0.1), transparent 62%),
+      var(--ink-2);
+  }
+
+  .about-contact__body p {
+    color: var(--paper-2);
+    line-height: 1.7;
+    max-width: 52ch;
+  }
+
+  .about-contact__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 980px) {
+    .about-head__grid {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+
+    .about-head__side p {
+      max-width: 44ch;
+    }
+
+    .about-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .id-card {
+      position: static;
+      max-width: 30rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .principles {
+      grid-template-columns: 1fr;
+    }
+
+    .principle:nth-child(odd),
+    .principle:nth-child(even) {
+      border-right: 0;
+      padding-inline: 0;
+    }
+
+    .id-card__facts > div {
+      grid-template-columns: 4rem minmax(0, 1fr);
+    }
+
+    .about-contact__actions .btn {
+      width: 100%;
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

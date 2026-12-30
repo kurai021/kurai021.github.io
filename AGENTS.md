@@ -99,27 +99,102 @@ This is provisional. Refine it as content and visual direction become clearer. A
 ## Working method
 
 1. Read this file and inspect the existing implementation before changing architecture or conventions.
-2. Work incrementally. The current task is a scaffold, not a full visual redesign.
+2. Work incrementally. The first experimental version is built; treat its art direction and interaction choices as a reviewed proposal, not as immutable requirements.
 3. When a decision is unresolved, present a small number of evidence-based alternatives rather than silently choosing a permanent direction.
 4. Distinguish confirmed decisions from hypotheses and experiments in documentation and code comments.
 5. Keep this document updated when the owner explicitly confirms a meaningful direction or constraint. Do not fill it with every temporary idea.
 6. Prefer small, reviewable commits with descriptive messages.
 7. Do not merge this redesign branch into `master` unless explicitly asked.
 
+## Implemented in v1 (experimental — open to revision)
+
+The branch `redesign/astro-svelte` now holds the first complete experimental version of the site. Everything below is **implemented but not permanently locked**; the owner has not yet signed off on it as final.
+
+### Art direction — "Ink & Signal"
+
+- Dark ink ground (`#090a0c`), warm paper type (`#efe9dc`), vermilion signal accent (`#ff5a2a`), with editorial serif display type, monospace instrument labels, hairline rules, corner ticks and a subtle grain overlay.
+- Specimen-plate / field-instrument visual language: figure labels (`Fig. 01`, `Plate 02`), numbered index rows, explicit "diagram, not data" captions where appropriate.
+- Self-hosted fonts via Fontsource: **Bodoni Moda Variable** (display), **Space Grotesk Variable** (UI/body), **IBM Plex Mono** (labels), **Newsreader Variable** (journal post reading only).
+- No portrait photography; identity is carried by type, the brand mark (`NodeMark.astro`) and the index organism.
+- Tokens, prose, plates, world palettes, no-JS affordances and reduced-motion rules live in `src/styles/global.css`.
+
+### Pages and routes
+
+- `/` — hero with the index organism, positioning, work rows with hover/focus preview plate, journal cards.
+- `/work/` — world-banded case-study index (glyph, kind, honest status, stack, summary).
+- `/work/[slug]/` — full world-paletted case study: hero, interactive/illustrative specimen plate, sticky facts, Markdown prose, next-project band.
+- `/journal/` — Markdown journal index; placeholder entries visibly tagged "Sample entry".
+- `/journal/[slug]/` — long-form reading page with TOC rail, reading time, citation-style metadata, prev/next.
+- `/about/` — identity card, working principles, current bench, contact.
+- `/404.html`, `/rss.xml`.
+
+### Signature experience
+
+- `OrganismCanvas.svelte` — a 302-node deterministic "index organism" (loosely inspired by the *C. elegans* connectome) on the home hero. Canvas 2D with pointer proximity stimulation, click bursts, pause/play, off-screen and tab-hidden pausing, DPR capped at 2, static start under `prefers-reduced-motion`, and a build-time SVG fallback that renders without JavaScript.
+
+### Supporting interactions
+
+- `CommandIndex.svelte` — global ⌘/Ctrl+K command palette searching pages, work and journal from build-time data (`getSearchItems()`); synonyms via `keywords` in work frontmatter; keyboard navigation; no AI chatbot.
+- `HanjiDemo.svelte` — editable Markdown split-view sketch on the HANJI page (escaped output, edit/split/read modes); explicitly not the real app.
+- `PalmToy.svelte` — mini arcade toy (pointer/arrow keys, click/Space to fire, hit counter).
+- `WormPet.svelte` — touch-habituation virtual pet with feeding and energy/arousal meters; a simulation, not the Omarchy plugin.
+- `TelosPlate.astro` — static illustrative SVG schematic, explicitly labelled not measured data.
+- `WorkIndex.svelte` — cursor-following preview plate on home work rows (rows are plain links without JS).
+- `LocalTime.svelte` — Panamá local time in the footer.
+- Mobile navigation is a native `<details>`/`<summary>` drawer so it works without JS.
+
+### Project worlds
+
+Each project owns a palette and a plate, scoped through `data-world` / `world-*` classes:
+
+| World | Ground | Plate |
+| --- | --- | --- |
+| HANJI | washi light paper | `HanjiDemo.svelte` |
+| Telos Genomics | deep teal | `TelosPlate.astro` |
+| Palm Blasters | navy / neon purple | `PalmToy.svelte` |
+| C. Elegans Pet | dark green | `WormPet.svelte` |
+
+Each world defines `--world-on-accent`; HANJI's accent/muted were darkened for AA text contrast on light paper.
+
+### Content status
+
+- Work collection (`src/content/work/`) — four real case notes built from verified public project facts: HANJI, Telos Genomics, Palm Blasters, C. Elegans Pet.
+- Journal collection (`src/content/journal/`) — four **editorial placeholder** entries (`placeholder: true`), clearly labelled in the UI, written to demonstrate structure and voice. They are not final personal essays and should be replaced.
+- Journal and work schemas live in `src/content.config.ts`; see `README.md` for authoring fields.
+- Social card `public/og.png` (1200×630) with reproducible source at `design/og-card.html`; favicon `public/favicon.svg`.
+
+### Deliberately not in v1
+
+- No AI chatbot or AI site assistant.
+- No terminal / WASM emulator.
+- No WebGL or 3D scene (canvas 2D + SVG only).
+- No analytics, CMS, comments, newsletter, search backend, or deployment workflow.
+- No merge into `master`, publish, or production cutover.
+
+## Open questions and future ideas (not approved)
+
+- Is **Ink & Signal** the direction to commit to and refine, or should an alternative art direction be explored next?
+- Should the world-per-project palette system stay, and should `accent` in work frontmatter be removed in favour of CSS tokens only?
+- Replace all four placeholder journal entries with real writing; decide whether to keep sample entries as a documented demo or remove them before publishing.
+- Consider a curated-content AI assistant only if it answers strictly from verified site content and adds real value; do not add a generic chatbot.
+- Consider a sandboxed, resource-limited terminal/WASM experience as an optional enhancement with graceful fallback; not approved.
+- Possible WebGL/generative evolution of the index organism; current canvas 2D version should stay performant and accessible first.
+- Add sitemap, robots, JSON-LD, Open Graph per-project images, and CI (build + link/a11y checks).
+- Add an npm script for regenerating `public/og.png` and consider generating per-project OG cards.
+- Deployment workflow and production cutover remain undecided.
+
 ## Current phase
 
-**Phase 0 — foundation only.**
+**Phase 1 — first experimental version built (awaiting owner review).**
 
-Expected scope:
-- Astro project scaffold.
-- Svelte 5 integration.
-- Minimal example proving that Svelte hydration works.
-- Markdown journal collection and basic routes.
-- Root-level `AGENTS.md` containing the evolving brief.
+Done:
+- Astro + Svelte 5 foundation, static output, content collections, RSS.
+- Full visual direction, all core routes, real work case studies, placeholder journal.
+- Signature organism canvas, command palette, project plates, per-world palettes.
+- Accessibility, reduced-motion, no-JS fallbacks, mobile header/menu fixes.
+- Production build and headless-browser verification (details in `README.md`).
 
-Not in scope yet:
-- Final visual identity or design system.
-- Awwwards-style home page.
-- WebGL, WASM, AI assistant, or advanced motion implementation.
-- Final copy, portrait, or project case studies.
-- Deployment workflow or production cutover.
+Next:
+- Owner review of art direction, copy and interaction choices.
+- Replace placeholder journal content with real entries.
+- Decide on open questions above; then deployment/cutover planning when explicitly asked.

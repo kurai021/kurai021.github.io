@@ -1,0 +1,170 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 — Signal lost — Richard Armuelles"
+  description="This page is not in the index."
+  noindex
+>
+  <main id="main" class="notfound">
+    <div class="container notfound__inner">
+      <p class="eyebrow notfound__eyebrow">
+        <span class="eyebrow__dot" aria-hidden="true"></span>
+        Error 404 · Signal lost
+      </p>
+
+      <div class="notfound__figure" aria-hidden="true">
+        <svg viewBox="0 0 720 300" fill="none">
+          <path
+            d="M24 210 C120 80 210 250 300 150 S450 60 540 160 S640 240 700 120"
+            stroke="currentColor"
+            stroke-opacity="0.16"
+            stroke-width="1"
+            stroke-dasharray="2 6"
+          />
+          {[
+            { x: 24, y: 210, r: 4, hot: false },
+            { x: 164, y: 138, r: 5, hot: true },
+            { x: 300, y: 150, r: 4, hot: false },
+            { x: 468, y: 96, r: 5, hot: false },
+            { x: 540, y: 160, r: 4, hot: false },
+            { x: 626, y: 186, r: 4, hot: true },
+            { x: 700, y: 120, r: 5, hot: false },
+          ].map((n) => (
+            <g>
+              {n.hot && <circle cx={n.x} cy={n.y} r={n.r + 11} stroke="var(--signal)" stroke-opacity="0.35" stroke-width="1" />}
+              <circle cx={n.x} cy={n.y} r={n.r} fill={n.hot ? 'var(--signal)' : 'currentColor'} />
+            </g>
+          ))}
+        </svg>
+        <span class="notfound__code display">404</span>
+      </div>
+
+      <div class="notfound__copy">
+        <h1 class="notfound__title display">This node isn’t <em>in the index.</em></h1>
+        <p>
+          The page may have moved, or the address may have been mistyped. The signal drops here — but
+          the rest of the site is still connected.
+        </p>
+        <div class="notfound__actions">
+          <a class="btn btn--solid" href="/">Back to home <span class="btn__arrow" aria-hidden="true">→</span></a>
+          <a class="btn" href="/work/">See the work</a>
+          <a class="btn" href="/journal/">Read the journal</a>
+        </div>
+        <p class="notfound__hint">
+          Looking for something specific? Press <span class="kbd">Ctrl</span> <span class="kbd">K</span>
+          <span class="notfound__hint-sep">or</span> <span class="kbd">⌘</span> <span class="kbd">K</span> to
+          search the index.
+        </p>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .notfound {
+    display: flex;
+    align-items: center;
+    min-height: calc(100svh - var(--header-h));
+    padding-block: clamp(3rem, 7vw, 6rem);
+  }
+
+  .notfound__inner {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .notfound__eyebrow {
+    color: var(--paper-2);
+  }
+
+  .notfound__figure {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding-block: clamp(1.5rem, 4vw, 2.5rem);
+    overflow: hidden;
+  }
+
+  .notfound__figure svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--paper);
+    opacity: 0.9;
+  }
+
+  .notfound__code {
+    position: relative;
+    font-size: clamp(7rem, 4rem + 17vw, 19rem);
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+    color: var(--paper);
+    text-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  }
+
+  .notfound__code::after {
+    content: '';
+    position: absolute;
+    right: -0.06em;
+    bottom: 0.08em;
+    width: 0.12em;
+    height: 0.12em;
+    border-radius: 50%;
+    background: var(--signal);
+    box-shadow: 0 0 40px rgba(255, 90, 42, 0.7);
+  }
+
+  .notfound__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    max-width: 48rem;
+  }
+
+  .notfound__title {
+    font-size: clamp(2.2rem, 1.35rem + 3.4vw, 4.4rem);
+    line-height: 1;
+    letter-spacing: -0.026em;
+  }
+
+  .notfound__title em {
+    color: var(--signal);
+  }
+
+  .notfound__copy > p {
+    color: var(--paper-2);
+    line-height: 1.7;
+    max-width: 48ch;
+  }
+
+  .notfound__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.35rem;
+  }
+
+  .notfound__hint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.7;
+    color: var(--muted) !important;
+  }
+
+  .notfound__hint-sep {
+    margin-inline: 0.25rem;
+    color: var(--faint);
+  }
+</style>

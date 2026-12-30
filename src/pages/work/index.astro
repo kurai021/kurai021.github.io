@@ -1,0 +1,306 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectGlyph from '../../components/ProjectGlyph.astro';
+import { getWorkCards } from '../../lib/content';
+import { pad } from '../../lib/format';
+
+const work = await getWorkCards();
+const year = new Date().getFullYear();
+---
+
+<BaseLayout
+  title="Work — Richard Armuelles"
+  description="Products, research prototypes and experiments by Richard Armuelles: HANJI, Telos Genomics, Palm Blasters and C. Elegans Pet."
+>
+  <main id="main">
+    <header class="page-head">
+      <div class="container">
+        <p class="eyebrow page-head__eyebrow">
+          <span class="eyebrow__dot" aria-hidden="true"></span>
+          Work · Specimen cabinet
+        </p>
+        <div class="page-head__grid">
+          <h1 class="page-head__title display">
+            Work &amp;<br />
+            <em>experiments.</em>
+          </h1>
+          <div class="page-head__side">
+            <p>
+              Products, research prototypes and small systems — each one built end to end: designed,
+              engineered and shipped. Each one honest about where it stands.
+            </p>
+            <span class="page-head__count">Index {pad(work.length)} / {year}</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="board">
+      {work.map((item, i) => (
+        <article
+          class:list={['entry', `world-${item.world}`]}
+          style={`--entry-accent: ${item.accent}`}
+          data-reveal
+        >
+          <div class="container">
+            <a class="entry__link" href={item.href} aria-label={`${item.title} — explore the case study`}>
+              <div class="entry__head">
+                <span class="entry__num">{pad(item.order)}</span>
+                <span class="entry__kind">{item.kind}</span>
+                <span class="entry__status">{item.status}</span>
+              </div>
+              <div class:list={['entry__main', { 'entry__main--flip': i % 2 === 1 }]}>
+                <div class="entry__copy">
+                  <h2 class="entry__title display">{item.title}</h2>
+                  <p class="entry__tagline">{item.tagline}</p>
+                  <p class="entry__summary">{item.summary}</p>
+                  <ul class="entry__stack" aria-label="Built with">
+                    {item.stack.slice(0, 5).map((tech) => (
+                      <li>{tech}</li>
+                    ))}
+                  </ul>
+                  <span class="entry__cta">
+                    Explore the case study <span class="entry__cta-arrow" aria-hidden="true">→</span>
+                  </span>
+                </div>
+                <div class="entry__art">
+                  <ProjectGlyph world={item.world} />
+                </div>
+              </div>
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-top: clamp(3rem, 7vw, 6rem);
+    padding-bottom: clamp(2.75rem, 5.5vw, 4.5rem);
+  }
+
+  .page-head__eyebrow {
+    color: var(--paper-2);
+  }
+
+  .page-head__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: end;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .page-head__title {
+    font-size: clamp(3.2rem, 1.6rem + 7vw, 8rem);
+    line-height: 0.86;
+    letter-spacing: -0.032em;
+  }
+
+  .page-head__title em {
+    color: var(--signal);
+  }
+
+  .page-head__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.4rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .page-head__side p {
+    color: var(--paper-2);
+    line-height: 1.68;
+    max-width: 34ch;
+  }
+
+  .page-head__count {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .entry {
+    position: relative;
+    border-top: 1px solid var(--world-line);
+    background:
+      radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--world-accent) 12%, transparent), transparent 60%),
+      linear-gradient(155deg, var(--world-bg), var(--world-bg-2));
+    color: var(--world-ink);
+    padding-block: clamp(2.25rem, 5vw, 4.25rem);
+  }
+
+  .entry::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, currentColor 0.6px, transparent 0.8px);
+    background-size: 26px 26px;
+    opacity: 0.045;
+    pointer-events: none;
+  }
+
+  .entry__link {
+    position: relative;
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .entry__head {
+    display: flex;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    flex-wrap: wrap;
+    padding-bottom: 1rem;
+    margin-bottom: clamp(1.75rem, 3.5vw, 3rem);
+    border-bottom: 1px solid var(--world-line);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--world-muted);
+  }
+
+  .entry__num {
+    color: var(--world-ink);
+  }
+
+  .entry__status {
+    margin-left: auto;
+    color: var(--world-accent);
+  }
+
+  .entry__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(1.75rem, 5vw, 5rem);
+    align-items: center;
+  }
+
+  .entry__main--flip .entry__copy {
+    order: 2;
+  }
+
+  .entry__main--flip .entry__art {
+    order: 1;
+  }
+
+  .entry__title {
+    font-size: clamp(2.9rem, 1.6rem + 5.2vw, 6.4rem);
+    line-height: 0.88;
+    letter-spacing: -0.03em;
+    color: var(--world-ink);
+  }
+
+  .entry__tagline {
+    margin-top: clamp(1rem, 2vw, 1.5rem);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.75rem);
+    line-height: 1.25;
+    color: var(--world-ink);
+    max-width: 26ch;
+  }
+
+  .entry__summary {
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--world-muted);
+    max-width: 46ch;
+  }
+
+  .entry__stack {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1.35rem;
+  }
+
+  .entry__stack li {
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--world-line);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--world-muted);
+  }
+
+  .entry__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 1.75rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--world-line-strong);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--world-ink);
+    transition:
+      color 0.25s ease,
+      border-color 0.25s ease;
+  }
+
+  .entry__cta-arrow {
+    transition: transform 0.35s var(--ease);
+  }
+
+  .entry__link:hover .entry__cta,
+  .entry__link:focus-visible .entry__cta {
+    color: var(--world-accent);
+    border-color: var(--world-accent);
+  }
+
+  .entry__link:hover .entry__cta-arrow,
+  .entry__link:focus-visible .entry__cta-arrow {
+    transform: translateX(5px);
+  }
+
+  .entry__art {
+    min-width: 0;
+  }
+
+  .entry__link:hover .entry__art :global(.glyph) {
+    transform: translateY(-6px) rotate(0.7deg);
+  }
+
+  .entry__link:focus-visible {
+    outline-color: var(--world-accent);
+  }
+
+  @media (max-width: 900px) {
+    .page-head__grid {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+
+    .entry__main {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .entry__main--flip .entry__copy,
+    .entry__main--flip .entry__art {
+      order: initial;
+    }
+
+    .entry__art {
+      max-width: 34rem;
+    }
+
+    .entry__status {
+      margin-left: 0;
+      flex-basis: 100%;
+    }
+  }
+</style>
