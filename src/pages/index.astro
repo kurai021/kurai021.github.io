@@ -195,7 +195,6 @@ const featured = featuredSlugs
           <span>LOCAL RUNTIME / NO REMOTE SHELL</span>
           <span>SCROLL TO REBOOT ↓</span>
         </div>
-        <div class="detour__wipe" aria-hidden="true"></div>
       </div>
     </section>
   </main>
@@ -954,22 +953,7 @@ const featured = featuredSlugs
     pointer-events: none;
   }
 
-  .detour__wipe {
-    position: absolute;
-    z-index: 2;
-    inset: 0;
-    background: var(--bg);
-    transform: translateY(105%);
-    pointer-events: none;
-  }
-
   @supports (view-timeline-name: --detour-progress) and (animation-timeline: --detour-progress) {
-    .detour__wipe {
-      animation: detour-wipe linear both;
-      animation-timeline: --detour-progress;
-      animation-range: cover 38% cover 90%;
-    }
-
     .detour__inner,
     .detour__footnote {
       animation: detour-copy-out linear both;
@@ -994,11 +978,6 @@ const featured = featuredSlugs
       animation-timeline: --detour-progress;
       animation-range: cover 34% cover 74%;
     }
-  }
-
-  @keyframes detour-wipe {
-    from { transform: translateY(105%); }
-    to { transform: translateY(0); }
   }
 
   @keyframes detour-copy-out {
@@ -1449,15 +1428,7 @@ const featured = featuredSlugs
     }
   }
 
-  :global(.site-footer) {
-    margin-top: 0;
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .detour__wipe {
-      display: none;
-    }
-
     .detour__inner,
     .detour__footnote,
     .detour__shape--disc,
