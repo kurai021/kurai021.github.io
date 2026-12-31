@@ -4,17 +4,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout title="Page not found — Richard Armuelles" noindex>
   <main id="main" class="not-found">
-    <div class="container not-found__inner">
+    <div class="container not-found__inner" data-reveal>
       <p class="eyebrow"><span class="eyebrow__mark" aria-hidden="true"></span> Error 404</p>
       <h1 class="not-found__title">Nothing at this address<span class="accent">.</span></h1>
       <p class="not-found__copy">
-        The page may have moved, or the URL has a typo. The work, the live machine and the about
-        page are all one step away.
+        The page may have moved, or the URL has a typo. The work and the person behind it are still
+        here. Take another route through the site.
       </p>
       <div class="not-found__actions">
         <a class="btn btn--primary" href="/">Back home <span class="btn__arrow" aria-hidden="true">→</span></a>
         <a class="btn" href="/work/">Browse work</a>
-        <a class="btn" href="/machine/">Boot the machine</a>
       </div>
     </div>
   </main>
@@ -55,4 +54,63 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     gap: 0.6rem;
     margin-top: 0.5rem;
   }
+
+  .not-found {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+      radial-gradient(55% 70% at 82% 35%, rgba(216, 255, 62, 0.08), transparent 70%),
+      var(--bg);
+  }
+
+  .not-found::before {
+    content: '404';
+    position: absolute;
+    z-index: -1;
+    right: max(-0.04em, calc((100vw - 1500px) / 2));
+    top: 50%;
+    transform: translateY(-54%);
+    font-family: var(--font-display);
+    font-size: clamp(18rem, 43vw, 52rem);
+    font-weight: 700;
+    line-height: 0.72;
+    letter-spacing: -0.12em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(241, 243, 233, 0.085);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .not-found__inner {
+    position: relative;
+    gap: clamp(1.2rem, 2.4vw, 2rem);
+    padding-block: clamp(4rem, 9vw, 8rem);
+  }
+
+  .not-found__title {
+    max-width: 9ch;
+    font-size: clamp(3.8rem, 2rem + 7vw, 8.8rem);
+    line-height: 0.84;
+    letter-spacing: -0.06em;
+  }
+
+  .not-found__copy {
+    max-width: 42ch;
+    font-size: clamp(1rem, 0.94rem + 0.28vw, 1.12rem);
+  }
+
+  .not-found__actions { margin-top: 0.8rem; }
+
+  @media (max-width: 620px) {
+    .not-found { min-height: calc(100svh - var(--header-h) - 2rem); }
+    .not-found::before {
+      right: -0.08em;
+      top: 68%;
+      font-size: 75vw;
+    }
+    .not-found__title { font-size: clamp(3.3rem, 15vw, 5.2rem); }
+    .not-found__actions .btn { min-width: 9rem; }
+  }
+
 </style>
