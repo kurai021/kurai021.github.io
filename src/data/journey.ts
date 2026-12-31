@@ -11,6 +11,7 @@ export interface FlowPreset {
 export interface EraHighlight {
   name: string;
   note: string;
+  year?: string;
   href?: string;
 }
 
@@ -59,9 +60,9 @@ export const eras: Era[] = [
       'The first public experiments were about new kinds of input: a webcam game that turned a body into a controller, a tiny virtual pet for Firefox OS, and head tracking that bent a field of particles. The browser was already more than a document.',
     flow: { amp: 1.08, freq: 1.35, weave: 0.45, speed: 0.58, spread: 0.34, strands: 44, pulses: 9 },
     highlights: [
-      { name: 'Palm Blasters', note: 'Webcam-controlled arcade · Node Knockout 2013', href: '/work/palm-blasters/' },
-      { name: 'TMGC-JS', note: 'A Tamagotchi for Firefox OS', href: gh('TMGC-JS') },
-      { name: 'Space Headtracking', note: 'Head-tracked particles in the browser', href: gh('space_headtracking') },
+      { name: 'Palm Blasters', note: 'Webcam-controlled arcade · Node Knockout 2013', year: '2013', href: '/work/palm-blasters/' },
+      { name: 'TMGC-JS', note: 'A Tamagotchi for Firefox OS', year: '2013–15', href: gh('TMGC-JS') },
+      { name: 'Space Headtracking', note: 'Head-tracked particles in the browser', year: '2014', href: gh('space_headtracking') },
     ],
   },
   {
@@ -76,9 +77,9 @@ export const eras: Era[] = [
       'Sound, sensors and physical things entered the picture. A keyboard synthesizer used the Web Audio API; Arduino lights were driven from Node; and a Markdown editor began as MDWriter. Code became a way to make tools, not only pages.',
     flow: { amp: 1.28, freq: 1.62, weave: 0.92, speed: 0.78, spread: 0.37, strands: 48, pulses: 11 },
     highlights: [
-      { name: 'MDWriter → HANJI', note: 'A writing tool that kept evolving', href: '/work/hanji/' },
-      { name: 'Web Audio Synth', note: 'A keyboard synthesizer in the browser', href: gh('Web-Audio-Synth') },
-      { name: 'Smart Lights', note: 'Arduino, NeoPixels and Node.js', href: gh('smart_lights') },
+      { name: 'MDWriter → HANJI', note: 'A writing tool that kept evolving', year: '2015–18', href: '/work/hanji/' },
+      { name: 'Web Audio Synth', note: 'A keyboard synthesizer in the browser', year: '2015', href: gh('Web-Audio-Synth') },
+      { name: 'Smart Lights', note: 'Arduino, NeoPixels and Node.js', year: '2016–18', href: gh('smart_lights') },
     ],
   },
   {
@@ -93,9 +94,9 @@ export const eras: Era[] = [
       'The experiments started to connect to complete workflows: finding recipes through food recognition, building a REST API with a database behind it, and making a bot that brought a large catalogue into a chat interface. More attention went to the whole journey from idea to something usable.',
     flow: { amp: 0.88, freq: 1.05, weave: 1.2, speed: 0.5, spread: 0.4, strands: 54, pulses: 12 },
     highlights: [
-      { name: 'Yummyfind', note: 'Recipe discovery and food recognition', href: gh('Yummyfind') },
-      { name: 'Todo List API', note: 'Express and PostgreSQL', href: gh('todo-list-api') },
-      { name: 'Marvel Bot', note: 'A Telegram interface for Marvel data', href: gh('telegram-marvel-bot') },
+      { name: 'Yummyfind', note: 'Recipe discovery and food recognition', year: '2018–21', href: gh('Yummyfind') },
+      { name: 'Todo List API', note: 'Express and PostgreSQL', year: '2018', href: gh('todo-list-api') },
+      { name: 'Marvel Bot', note: 'A Telegram interface for Marvel data', year: '2018–20', href: gh('telegram-marvel-bot') },
     ],
   },
   {
@@ -110,9 +111,9 @@ export const eras: Era[] = [
       'A return to small, sharply defined builds across very different environments: a public GraphQL API for Panamá, a Pokédex written in C for Nintendo 3DS, and an email experiment that used an Ethereum smart contract. The common thread was understanding the constraints of each platform.',
     flow: { amp: 0.68, freq: 2.1, weave: 1.05, speed: 0.72, spread: 0.32, strands: 46, pulses: 13 },
     highlights: [
-      { name: 'PanamaQL', note: 'GraphQL API for Panamá’s divisions', href: gh('panamaql') },
-      { name: 'Poké3DS', note: 'A homebrew Pokédex in C', href: gh('poke3ds') },
-      { name: 'Degenmail', note: 'An Ethereum-based messaging experiment', href: gh('degenmail') },
+      { name: 'PanamaQL', note: 'GraphQL API for Panamá’s divisions', year: '2023–24', href: gh('panamaql') },
+      { name: 'Poké3DS', note: 'A homebrew Pokédex in C', year: '2024', href: gh('poke3ds') },
+      { name: 'Degenmail', note: 'An Ethereum-based messaging experiment', year: '2023', href: gh('degenmail') },
     ],
   },
   {
@@ -127,9 +128,9 @@ export const eras: Era[] = [
       'The current work moves between a Linux desktop writing product, an installable Omarchy plugin shaped by a connectome experiment, and a browser engine written from scratch in Rust. Different scales, one recurring question: what happens when I take responsibility for the whole system?',
     flow: { amp: 0.84, freq: 1.18, weave: 1.42, speed: 0.62, spread: 0.42, strands: 62, pulses: 17 },
     highlights: [
-      { name: 'HANJI 26.12', note: 'A source-first Markdown editor for Linux', href: '/work/hanji/' },
-      { name: 'C. Elegans Pet', note: 'An installable Omarchy plugin', href: '/work/c-elegans-pet/' },
-      { name: 'Rust Web Browser', note: 'A browser engine built from scratch', href: '/work/rust-web-browser/' },
+      { name: 'HANJI 26.12', note: 'A source-first Markdown editor for Linux', year: '2026', href: '/work/hanji/' },
+      { name: 'C. Elegans Pet', note: 'An installable Omarchy plugin', year: '2026', href: '/work/c-elegans-pet/' },
+      { name: 'Rust Web Browser', note: 'A browser engine built from scratch', year: '2026', href: '/work/rust-web-browser/' },
     ],
   },
 ];
@@ -140,7 +141,7 @@ export const trail: TrailGroup[] = eras.map((era) => ({
   items: era.highlights.map((item) => ({
     name: item.name,
     note: item.note,
-    year: era.short,
+    year: item.year ?? era.short,
     href: item.href ?? '#',
   })),
 }));
