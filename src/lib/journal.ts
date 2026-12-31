@@ -23,13 +23,12 @@ export function getJournalCover(entry: JournalEntry): JournalCover | null {
   if (entry.data.cover) return entry.data.cover;
 
   const body = entry.body ?? '';
-  const markdownImage = body.match(/!\[([^\]]*)\]\(\s*(?:<([^>]+)>|([^\s)]+))/);
-  const htmlImage = body.match(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/i);
+  const image = body.match(/!\[([^\]]*)\]\(\s*(?:<([^>]+)>|([^\s)]+))|<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/i);
 
-  const src = markdownImage?.[2] ?? markdownImage?.[3] ?? htmlImage?.[1];
+  const src = image?.[2] ?? image?.[3] ?? image?.[4];
   if (!src || (!src.startsWith('/') && !/^https?:\/\//i.test(src))) return null;
 
-  const alt = markdownImage?.[1]?.trim() || entry.data.title;
+  const alt = image?.[1]?.trim() || entry.data.title;
   return { src, alt, position: 'center' };
 }
 
