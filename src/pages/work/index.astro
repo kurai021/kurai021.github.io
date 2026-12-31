@@ -70,7 +70,7 @@ const filters = [
 
         <div class="work-grid">
           {work.map((item, i) => (
-            <div class="work-grid__item" data-work-item style={`--reveal-delay: ${(i % 2) * 80}ms`}>
+            <div class="work-grid__item" data-work-item data-reveal style={`--reveal-delay: ${(i % 2) * 80}ms`}>
               <WorkCard item={item} index={item.order} />
             </div>
           ))}
@@ -241,12 +241,15 @@ const filters = [
 
   .work-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(1rem, 2vw, 1.6rem);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1rem, 2.4vw, 2rem);
+    row-gap: clamp(3.5rem, 8vw, 7rem);
+    align-items: start;
   }
 
   .work-grid__item {
     display: flex;
+    min-width: 0;
   }
 
   .work-grid__item[hidden] {
@@ -255,6 +258,113 @@ const filters = [
 
   .work-grid__item :global(.work-card) {
     width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .work-grid__item :global(.work-card:hover),
+  .work-grid__item :global(.work-card:focus-within) {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .work-grid__item :global(.work-card__media) {
+    border: 0;
+    background: #060807;
+    overflow: hidden;
+  }
+
+  .work-grid__item :global(.work-card__body) {
+    padding-inline: 0;
+  }
+
+  .work-grid__item :global(.work-card__title) {
+    font-size: clamp(2rem, 2.8vw, 3.25rem);
+  }
+
+  .work-grid__item:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .work-grid__item:first-child :global(.work-card) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.65fr);
+    align-items: stretch;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding-block: 1rem;
+  }
+
+  .work-grid__item:first-child :global(.work-card__media) {
+    height: 100%;
+    min-height: clamp(360px, 44vw, 620px);
+  }
+
+  .work-grid__item:first-child :global(.work-card__image),
+  .work-grid__item:first-child :global(.work-card__video),
+  .work-grid__item:first-child :global(.work-card__type) {
+    height: 100%;
+    min-height: inherit;
+    aspect-ratio: auto;
+  }
+
+  .work-grid__item:first-child :global(.work-card__body) {
+    justify-content: center;
+    padding: clamp(1.5rem, 3.6vw, 4rem);
+  }
+
+  .work-grid__item:nth-child(2) {
+    grid-column: 1 / span 7;
+    margin-top: 1.5rem;
+  }
+
+  .work-grid__item:nth-child(3) {
+    grid-column: 8 / span 5;
+    margin-top: clamp(6rem, 13vw, 12rem);
+  }
+
+  .work-grid__item:nth-child(4) {
+    grid-column: 1 / span 5;
+    margin-top: clamp(1rem, 5vw, 5rem);
+  }
+
+  .work-grid__item:nth-child(5) {
+    grid-column: 6 / span 7;
+    margin-top: clamp(5rem, 10vw, 9rem);
+  }
+
+  .work-grid__item:nth-child(6) {
+    grid-column: 2 / span 10;
+    margin-top: clamp(1rem, 4vw, 4rem);
+  }
+
+  .work-grid__item:nth-child(6) :global(.work-card) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(16rem, 0.9fr);
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    border-top: 1px solid var(--line);
+    padding-top: 1.5rem;
+  }
+
+  .work-grid__item:nth-child(6) :global(.work-card__media) {
+    border: 0;
+  }
+
+  @supports (animation-timeline: view()) {
+    .work-grid__item:not(:first-child) :global(.work-card__media) {
+      animation: work-media-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+
+  @keyframes work-media-drift {
+    from { transform: translateY(14px); }
+    to { transform: translateY(-14px); }
   }
 
   .trail__aside-note {
@@ -420,7 +530,88 @@ const filters = [
 
   @media (max-width: 820px) {
     .work-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 3.5rem;
+    }
+
+    .work-grid__item:first-child,
+    .work-grid__item:nth-child(6) {
+      grid-column: 1 / -1;
+    }
+
+    .work-grid__item:first-child :global(.work-card) {
+      grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.8fr);
+    }
+
+    .work-grid__item:first-child :global(.work-card__media),
+    .work-grid__item:first-child :global(.work-card__image),
+    .work-grid__item:first-child :global(.work-card__video),
+    .work-grid__item:first-child :global(.work-card__type) {
+      min-height: 340px;
+    }
+
+    .work-grid__item:nth-child(2),
+    .work-grid__item:nth-child(3),
+    .work-grid__item:nth-child(4),
+    .work-grid__item:nth-child(5),
+    .work-grid__item:nth-child(6) {
+      margin-top: 0;
+    }
+
+    .work-grid__item:nth-child(2) { grid-column: 1; }
+    .work-grid__item:nth-child(3) { grid-column: 2; }
+    .work-grid__item:nth-child(4) { grid-column: 1; }
+    .work-grid__item:nth-child(5) { grid-column: 2; }
+
+    .work-grid__item:nth-child(6) :global(.work-card) {
+      grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.9fr);
+    }
+  }
+
+  @media (max-width: 620px) {
+    .work-grid {
       grid-template-columns: 1fr;
+      row-gap: 3rem;
+    }
+
+    .work-grid__item:first-child,
+    .work-grid__item:nth-child(2),
+    .work-grid__item:nth-child(3),
+    .work-grid__item:nth-child(4),
+    .work-grid__item:nth-child(5),
+    .work-grid__item:nth-child(6) {
+      grid-column: 1;
+      margin-top: 0;
+    }
+
+    .work-grid__item:first-child :global(.work-card),
+    .work-grid__item:nth-child(6) :global(.work-card) {
+      display: flex;
+    }
+
+    .work-grid__item:first-child :global(.work-card__media),
+    .work-grid__item:first-child :global(.work-card__image),
+    .work-grid__item:first-child :global(.work-card__video),
+    .work-grid__item:first-child :global(.work-card__type) {
+      min-height: 0;
+      height: auto;
+      aspect-ratio: 16 / 10;
+    }
+
+    .work-grid__item:first-child :global(.work-card__body),
+    .work-grid__item:nth-child(6) :global(.work-card__body) {
+      padding: 1.15rem 0;
+    }
+
+    .work-grid__item :global(.work-card__title) {
+      font-size: 2rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work-grid__item :global(.work-card__media) {
+      animation: none !important;
+      transform: none !important;
     }
   }
 
