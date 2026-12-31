@@ -94,7 +94,7 @@ draft: false
 ---
 ```
 
-The card and article hero prefer `cover` when present. If omitted, the first Markdown image (`![alt](/media/journal/image.webp)`) or HTML `<img>` with a root-relative or remote URL becomes the cover automatically. Put reusable local images under `public/media/journal/` and reference them from the root. If there is no usable image, the index renders a typographic cover instead of inventing artwork. Files marked `draft: true` are excluded from the index, detail routes and command search.
+The card and article hero prefer `cover` when present. If omitted, the first Markdown image (`![alt](/media/journal/image.webp)`) or HTML `<img>` with a root-relative URL becomes the cover automatically. Put reusable local images under `public/media/journal/` and reference them from the root. If there is no usable image, the index renders a typographic cover instead of inventing artwork. Files marked `draft: true` are excluded from the index, detail routes and command search.
 
 The estimated reading time is calculated from the Markdown body. Posts are sorted newest first by `pubDate`; the filename becomes the URL slug.
 
