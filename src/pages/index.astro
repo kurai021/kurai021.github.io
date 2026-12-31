@@ -4,13 +4,14 @@ import Throughline from '../components/Throughline.svelte';
 import WorkCard from '../components/WorkCard.astro';
 import { getWorkCards } from '../lib/content';
 import { eras } from '../data/journey';
-import { site } from '../lib/site';
 
 const work = await getWorkCards();
 const featuredSlugs = ['hanji', 'palm-blasters', 'c-elegans-pet', 'rust-web-browser'];
 const featured = featuredSlugs
-  .map((slug) => work.find((item) => item.slug === slug))
-  .filter((item) => item !== undefined);
+  .flatMap((slug) => {
+    const item = work.find((entry) => entry.slug === slug);
+    return item ? [item] : [];
+  });
 ---
 
 <BaseLayout
