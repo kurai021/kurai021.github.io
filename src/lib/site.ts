@@ -31,7 +31,7 @@ export interface SearchItem {
   title: string;
   subtitle: string;
   href: string;
-  group: 'Pages' | 'Case studies' | 'Trail';
+  group: 'Pages' | 'Case studies' | 'Journey';
   meta?: string;
   /** Extra search terms, not displayed. */
   keywords?: string;
