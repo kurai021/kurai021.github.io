@@ -13,6 +13,7 @@ export const site = {
 
 export const navigation = [
   { href: '/work/', label: 'Work' },
+  { href: '/journal/', label: 'Journal' },
   { href: '/machine/', label: 'Machine' },
   { href: '/about/', label: 'About' },
 ] as const;
@@ -31,7 +32,7 @@ export interface SearchItem {
   title: string;
   subtitle: string;
   href: string;
-  group: 'Pages' | 'Case studies' | 'Journey';
+  group: 'Pages' | 'Case studies' | 'Journey' | 'Journal';
   meta?: string;
   /** Extra search terms, not displayed. */
   keywords?: string;
