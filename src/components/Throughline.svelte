@@ -16,9 +16,9 @@
     type RGB,
   } from '../lib/throughline';
 
-  let { eras }: { eras: Era[] } = $props();
+  let { eras, scrollStory = false }: { eras: Era[]; scrollStory?: boolean } = $props();
 
-  let selected = $state(eras.length - 1);
+  let selected = $state(scrollStory ? 0 : eras.length - 1);
   let mounted = $state(false);
   let playing = $state(true);
   let canvasEl: HTMLCanvasElement | undefined = $state();
@@ -52,6 +52,22 @@
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    let chapterObserver: IntersectionObserver | undefined;
+    if (scrollStory && 'IntersectionObserver' in window) {
+      const chapters = [...document.querySelectorAll<HTMLElement>('[data-journey-step]')];
+      chapterObserver = new IntersectionObserver(
+        (entries) => {
+          const current = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          const index = Number((current?.target as HTMLElement | undefined)?.dataset.journeyIndex);
+          if (Number.isInteger(index) && index >= 0 && index < eras.length) selected = index;
+        },
+        { rootMargin: '-38% 0px -38% 0px', threshold: [0, 0.25, 0.5, 0.75] },
+      );
+      chapters.forEach((chapter) => chapterObserver?.observe(chapter));
+    }
 
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     let isPlaying = !media.matches;
@@ -337,6 +353,7 @@
       stopLoop();
       ro.disconnect();
       io?.disconnect();
+      chapterObserver?.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerleave', onPointerLeave);
@@ -345,9 +362,9 @@
   });
 </script>
 
-<div class="throughline" id="throughline" style={`--era: ${era.color}`}>
+<div class={`throughline ${scrollStory ? 'throughline--story' : ''}`} id="throughline" style={`--era: ${era.color}`}>
   <div class="tl__top">
-    <span class="tl__label"><span class="tl__dot" aria-hidden="true"></span> The throughline</span>
+    <span class="tl__label"><span class="tl__dot" aria-hidden="true"></span> {scrollStory ? 'The long way here' : 'The throughline'}</span>
     <span class="tl__years">{era.years}</span>
     <button
       type="button"
@@ -398,6 +415,12 @@
     <span class="tl__hint" aria-hidden="true">{mounted ? 'Move across the field' : ''}</span>
   </div>
 
+  {#if scrollStory}
+    <div class="tl__story-state" aria-live="polite">
+      <span>{String(era.index).padStart(2, '0')} / {era.years}</span>
+      <strong>{era.label}</strong>
+    </div>
+  {:else}
   <div class="tl__tabs" role="group" aria-label="Chapters of the journey">
     {#each eras as item, i}
       <button
@@ -439,6 +462,8 @@
     </ul>
   </div>
 
+  {/if}
+
   <p class="visually-hidden" aria-live="polite">
     {era.years}: {era.label}. {era.summary}
   </p>
@@ -458,6 +483,64 @@
       linear-gradient(180deg, var(--surface-2), var(--surface));
     box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
     transition: border-color 0.4s ease;
+  }
+
+  .throughline--story {
+    height: 100%;
+    min-height: min(76vh, 780px);
+    padding: 0;
+    gap: 1rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    justify-content: space-between;
+  }
+
+  .throughline--story .tl__top {
+    padding: 0;
+  }
+
+  .throughline--story .tl__stage {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 300px;
+    max-height: none;
+    border-radius: 2px;
+    background:
+      radial-gradient(70% 90% at 50% 48%, color-mix(in srgb, var(--era) 13%, transparent), transparent 72%),
+      #070908;
+  }
+
+  .throughline--story .tl__hint {
+    right: 0;
+    bottom: 0.5rem;
+  }
+
+  .tl__story-state {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1rem 0 0.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .tl__story-state > span {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--era);
+  }
+
+  .tl__story-state strong {
+    max-width: 18ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 1.2rem + 0.9vw, 2rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    font-weight: 620;
+    color: var(--text);
   }
 
   .tl__top {
@@ -702,6 +785,22 @@
   .tl__chip-note {
     color: var(--muted);
     font-size: 0.7rem;
+  }
+
+  @media (max-width: 760px) {
+    .throughline--story {
+      min-height: 0;
+      gap: 0.7rem;
+    }
+
+    .throughline--story .tl__stage {
+      min-height: clamp(210px, 36svh, 320px);
+      flex: none;
+    }
+
+    .tl__story-state {
+      padding-top: 0.8rem;
+    }
   }
 
   @media (max-width: 620px) {
