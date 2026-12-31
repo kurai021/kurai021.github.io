@@ -23,7 +23,7 @@
     const q = query.trim().toLowerCase();
     if (!q) {
       return items
-        .filter((item) => item.group !== 'Trail' || item.meta === 'Chapter')
+        .filter((item) => item.group !== 'Journey' || item.meta === 'Chapter')
         .slice(0, 15)
         .map((item, order) => ({ item, score: 0, order }));
     }
@@ -153,7 +153,7 @@
     <path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
   </svg>
   <span class="search-trigger__label">Search</span>
-  <span class="visually-hidden"> pages, case studies and the trail</span>
+  <span class="visually-hidden"> pages, case studies and selected chapters</span>
   <span class="search-trigger__kbd" aria-hidden="true">{shortcut}</span>
 </button>
 
@@ -182,7 +182,7 @@
         aria-controls="search-results"
         aria-autocomplete="list"
         aria-activedescendant={results.length ? `search-result-${active}` : undefined}
-        placeholder="Search case studies, chapters, the trail…"
+        placeholder="Search case studies, chapters and case studies…"
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
@@ -231,7 +231,7 @@
       <span><span class="kbd">↵</span> open</span>
       <span><span class="kbd">esc</span> close</span>
       {#if !query.trim()}
-        <span class="search-foot__note">Type to search the whole trail</span>
+        <span class="search-foot__note">Type to search the selected work and journey</span>
       {/if}
     </div>
   </div>
