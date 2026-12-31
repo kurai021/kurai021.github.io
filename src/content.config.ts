@@ -57,4 +57,25 @@ const work = defineCollection({
   }),
 });
 
-export const collections = { work };
+const journal = defineCollection({
+  loader: glob({
+    base: './src/content/journal',
+    pattern: '**/*.md',
+  }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
+    tags: z.array(z.string()).default([]),
+    accent: z.string().optional(),
+    cover: z.object({
+      src: z.string(),
+      alt: z.string(),
+      position: z.string().default('center'),
+    }).optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { work, journal };
