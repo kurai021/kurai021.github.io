@@ -1,196 +1,184 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Throughline from '../components/Throughline.svelte';
-import LinuxMachine from '../components/LinuxMachine.svelte';
 import WorkCard from '../components/WorkCard.astro';
 import { getWorkCards } from '../lib/content';
-import { eras, trail } from '../data/journey';
-import { capabilities, site } from '../lib/site';
-import { pad } from '../lib/format';
+import { eras } from '../data/journey';
+import { site } from '../lib/site';
 
 const work = await getWorkCards();
-const featured = work.slice(0, 4);
-const trailCount = trail.reduce((total, group) => total + group.items.length, 0);
-
-const capabilityBlurb: Record<(typeof capabilities)[number]['id'], string> = {
-  product:
-    'From problem framing to the packaged release: scope, architecture, interface, testing and maintenance.',
-  interaction:
-    'Interfaces where input is more than a click — webcam body tracking, connectome-driven behaviour, keyboard-first tools.',
-  desktop:
-    'Linux-native apps in Tauri 2, QML/Quickshell and OWL, packaged so people can actually install them.',
-  systems:
-    'Rust browser engines, C renderers and WebAssembly machines — owning the layers below the application.',
-  data:
-    'Applied machine learning and data APIs with their limits written down: protein-sequence scoring and civic GraphQL data.',
-};
+const featuredSlugs = ['hanji', 'palm-blasters', 'c-elegans-pet', 'rust-web-browser'];
+const featured = featuredSlugs
+  .map((slug) => work.find((item) => item.slug === slug))
+  .filter((item) => item !== undefined);
 ---
 
-<BaseLayout>
-  <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero__glow" aria-hidden="true"></div>
+<BaseLayout
+  title="Richard Armuelles — Independent software developer & product builder"
+  description="Independent software developer in Panamá. A personal archive of interfaces, systems, experiments and shipped software."
+>
+  <main id="main" class="home">
+    <header class="hero" aria-labelledby="hero-title">
       <div class="container hero__inner">
-        <div class="hero__copy">
+        <div class="hero__topline">
           <p class="eyebrow">
             <span class="eyebrow__mark" aria-hidden="true"></span>
-            Richard Armuelles · Software developer &amp; product builder
+            Richard Armuelles <span class="hero__topline-divider">/</span> Independent software developer
           </p>
-          <h1 id="hero-title" class="hero__title display">
-            Software,<br />
-            start to<br />
-            <em>shipped.</em>
-          </h1>
-          <p class="hero__lede">
-            I’m Richard Armuelles, an independent software developer in Panamá. I take ideas through
-            the whole path — interface, systems and release — and leave the evidence in public: a
-            Linux Markdown editor at release 26.12.2, a body-controlled webcam game, a
-            connectome-driven desktop pet and a browser written from scratch in Rust.
-          </p>
-          <div class="hero__actions">
-            <a class="btn btn--primary" href="#evidence">
-              See the evidence <span class="btn__arrow" aria-hidden="true">↓</span>
-            </a>
-            <a class="btn" href="#machine">
-              Boot Linux <span class="btn__arrow" aria-hidden="true">↓</span>
-            </a>
-          </div>
-          <dl class="hero__meta">
-            <div>
-              <dt>Base</dt>
-              <dd>Panamá · UTC−5</dd>
-            </div>
-            <div>
-              <dt>Public work</dt>
-              <dd>Since 2013</dd>
-            </div>
-            <div>
-              <dt>Here</dt>
-              <dd>{work.length} case studies · {eras.length} chapters</dd>
-            </div>
-          </dl>
+          <span class="hero__edition">Panamá · UTC−5</span>
         </div>
 
-        <div class="hero__interactive">
-          <Throughline client:load eras={eras} />
+        <p class="hero__overline">A personal practice in making things work.</p>
+        <h1 id="hero-title" class="hero__title display">
+          <span>Software,</span>
+          <span>start to</span>
+          <span class="hero__last"><em>shipped.</em></span>
+        </h1>
+
+        <div class="hero__bottom">
+          <p class="hero__lede">
+            I move between product ideas, interfaces and the systems underneath them. Sometimes
+            that means a writing tool people can install; sometimes a webcam becomes a controller,
+            or a browser gets built one layer at a time.
+          </p>
+          <a class="hero__scroll" href="#journey">
+            <span>Follow the line</span>
+            <span class="hero__scroll-arrow" aria-hidden="true">↓</span>
+          </a>
+          <span class="hero__years" aria-hidden="true">2013 — 2026</span>
+        </div>
+
+        <span class="hero__margin-note" aria-hidden="true">Ideas are only the beginning.</span>
+      </div>
+      <div class="hero__edge" aria-hidden="true"></div>
+    </header>
+
+    <section class="journey section--line" id="journey" aria-labelledby="journey-title">
+      <div class="container">
+        <div class="journey__heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__num">01</span> A changing practice</p>
+            <h2 id="journey-title">The work keeps changing.<br /><em>The curiosity stays.</em></h2>
+          </div>
+          <p>
+            Five chapters, fifteen selected traces. Not every repository belongs in the story.
+            These are the projects that make the turns in it visible.
+          </p>
+        </div>
+
+        <div class="journey__grid">
+          <div class="journey__visual" aria-label="Reactive visual that changes with each chapter">
+            <Throughline client:load eras={eras} scrollStory />
+          </div>
+
+          <div class="journey__chapters">
+            {eras.map((era, i) => (
+              <article
+                class="journey__chapter"
+                data-journey-step
+                data-journey-index={i}
+                style={`--chapter-color: ${era.color}`}
+                aria-labelledby={`chapter-${era.id}`}
+              >
+                <div class="journey__chapter-top">
+                  <span class="journey__chapter-number">0{i + 1} / {era.short}</span>
+                  <span class="journey__chapter-rule"></span>
+                  <span class="journey__chapter-dot" aria-hidden="true"></span>
+                </div>
+                <h3 id={`chapter-${era.id}`}>{era.label}</h3>
+                <p class="journey__chapter-summary">{era.summary}</p>
+                <ul class="journey__artifacts" aria-label={`Selected work from ${era.years}`}>
+                  {era.highlights.map((item, j) => {
+                    const external = item.href?.startsWith('http') ?? false;
+                    return (
+                      <li>
+                        <span class="journey__artifact-index">0{j + 1}</span>
+                        <a
+                          href={item.href ?? '#'}
+                          target={external ? '_blank' : undefined}
+                          rel={external ? 'noopener noreferrer' : undefined}
+                        >
+                          <span class="journey__artifact-name">{item.name}</span>
+                          <span class="journey__artifact-note">{item.note}</span>
+                          <span class="journey__artifact-arrow" aria-hidden="true">↗</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section section--line" id="evidence" aria-labelledby="evidence-title">
+    <section class="work section--line" id="work" aria-labelledby="work-title">
       <div class="container">
-        <div class="section-head" data-reveal>
-          <span class="eyebrow"><span class="eyebrow__num">01</span> Selected evidence</span>
-          <span class="section-head__rule"></span>
-          <a class="link-arrow section-head__link" href="/work/">
-            All {work.length} case studies <span aria-hidden="true">→</span>
-          </a>
+        <div class="work__topline">
+          <p class="eyebrow"><span class="eyebrow__num">02</span> Selected work</p>
+          <a class="link-arrow" href="/work/">Explore the case studies <span aria-hidden="true">↗</span></a>
         </div>
-
-        <div class="section-intro" data-reveal>
-          <h2 id="evidence-title" class="section-intro__title">
-            Real releases, real media, real limits.
-          </h2>
-          <div class="section-intro__side">
-            <p>
-              Four of six projects, each with what it does, how it is built and where it honestly
-              stands today. Status labels are not marketing: an in-development browser says so.
-            </p>
-            <a class="link-arrow" href="/work/">
-              Open the work index <span aria-hidden="true">→</span>
-            </a>
-          </div>
+        <div class="work__heading">
+          <h2 id="work-title">Things made<br /><em>to be used.</em></h2>
+          <p>
+            Different problems, different tools. What connects them is the move from a working
+            idea to something another person can open, install, play or inspect.
+          </p>
         </div>
 
         <div class="work-grid">
           {featured.map((item, i) => (
-            <div data-reveal style={`--reveal-delay: ${(i % 2) * 90}ms`}>
-              <WorkCard item={item} index={item.order} featured />
+            <div class="work-grid__item" style={`--work-index: ${i}`}>
+              <WorkCard item={item} index={item.order} featured={i === 0} />
             </div>
           ))}
         </div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="capabilities-title">
-      <div class="container">
-        <div class="section-head" data-reveal>
-          <span class="eyebrow"><span class="eyebrow__num">02</span> What I bring</span>
-          <span class="section-head__rule"></span>
-          <a class="link-arrow section-head__link" href="/about/">
-            Capabilities &amp; stack <span aria-hidden="true">→</span>
-          </a>
+    <section class="practice section--line" aria-labelledby="practice-title">
+      <div class="container practice__inner">
+        <div class="practice__statement">
+          <p class="eyebrow"><span class="eyebrow__num">03</span> The connecting idea</p>
+          <h2 id="practice-title">One builder.<br />More than one layer.</h2>
         </div>
-
-        <div class="section-intro" data-reveal>
-          <h2 id="capabilities-title" class="section-intro__title">
-            One builder across product, interface and systems.
-          </h2>
-          <div class="section-intro__side">
-            <p>
-              The useful part is not one skill in isolation — it is carrying a decision from the
-              product question down through the interface, the runtime and the release artefact.
-            </p>
-            <a class="link-arrow" href="/about/">
-              Ask what I can bring to your project <span aria-hidden="true">→</span>
-            </a>
+        <div class="practice__body">
+          <p>
+            I like the space where product judgment meets implementation: choosing what should
+            exist, shaping how it feels, then staying with the details that make it reliable.
+            I’m comfortable moving from the interface down to the runtime and back again.
+          </p>
+          <div class="practice__layers" aria-label="Areas of work">
+            <span>Product thinking</span>
+            <span>Interface & interaction</span>
+            <span>Desktop & systems</span>
+            <span>Data & experiments</span>
           </div>
-        </div>
-
-        <ul class="caps">
-          {capabilities.map((cap, i) => (
-            <li class="caps__row" data-reveal style={`--reveal-delay: ${i * 50}ms`}>
-              <span class="caps__num">{pad(i + 1)}</span>
-              <span class="caps__name">{cap.label}</span>
-              <span class="caps__blurb">{capabilityBlurb[cap.id]}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    <section class="section section--line machine-section" id="machine" aria-labelledby="machine-heading">
-      <div class="container">
-        <div class="section-head" data-reveal>
-          <span class="eyebrow"><span class="eyebrow__num">03</span> The live machine</span>
-          <span class="section-head__rule"></span>
-          <span class="section-head__meta">Real x86 emulation · optional</span>
-        </div>
-
-        <div class="section-intro" data-reveal>
-          <h2 id="machine-heading" class="section-intro__title">Boot the machine.</h2>
-          <div class="section-intro__side">
-            <p>
-              Not a fake terminal. Press boot and an x86 emulator starts a real Buildroot Linux
-              locally in this tab — no server, no network inside the guest, nothing fetched until
-              you ask. Type real commands and read the guest’s own output.
-            </p>
-          </div>
-        </div>
-
-        <div data-reveal>
-          <LinuxMachine client:visible />
+          <a class="link-arrow" href="/about/">How I can contribute <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>
 
-    <section class="section trail-band" aria-labelledby="trail-title">
-      <div class="container">
-        <div class="trail-band__inner" data-reveal>
-          <div>
-            <p class="eyebrow"><span class="eyebrow__mark" aria-hidden="true"></span> Beyond the case studies</p>
-            <h2 id="trail-title" class="trail-band__title">
-              {trailCount} projects and experiments from 2013 to 2026.
-            </h2>
-            <p class="trail-band__copy">
-              Synthesizers, Arduino lights, Firefox OS apps, bots, APIs, VR workshops and homebrew —
-              the full public trail is listed chapter by chapter and linked to the repositories.
-            </p>
-          </div>
-          <a class="btn" href="/work/#trail">
-            Browse the public trail <span class="btn__arrow" aria-hidden="true">→</span>
+    <section class="detour" aria-labelledby="detour-title">
+      <div class="container detour__inner">
+        <div class="detour__aside">
+          <span class="detour__index">A SIDE QUEST</span>
+          <span class="detour__vertical" aria-hidden="true">WEBASSEMBLY · X86 · BUILDROOT</span>
+        </div>
+        <div class="detour__main">
+          <p class="eyebrow">A small detour below the interface</p>
+          <h2 id="detour-title">There’s a Linux machine hiding in this website.</h2>
+          <p>
+            Not a fake terminal and not a remote shell. A small x86 guest boots locally in the
+            browser through emulation. It exists because the boundary between a browser and a
+            machine is an interesting place to explore.
+          </p>
+          <a class="detour__link" href="/machine/">
+            Visit the machine room <span aria-hidden="true">↗</span>
           </a>
         </div>
+        <span class="detour__number" aria-hidden="true">04</span>
       </div>
     </section>
   </main>
@@ -199,35 +187,79 @@ const capabilityBlurb: Record<(typeof capabilities)[number]['id'], string> = {
 <style>
   .hero {
     position: relative;
-    padding-top: clamp(2.25rem, 5vw, 4.5rem);
-    padding-bottom: clamp(3rem, 6vw, 5rem);
+    min-height: min(900px, calc(100svh - 4rem));
+    display: flex;
+    align-items: center;
     overflow: hidden;
-  }
-
-  .hero__glow {
-    position: absolute;
-    inset: 0;
+    padding: clamp(2.5rem, 6vw, 5.5rem) 0 clamp(3rem, 7vw, 6rem);
     background:
-      radial-gradient(48% 55% at 82% 18%, rgba(216, 255, 62, 0.1), transparent 70%),
-      radial-gradient(36% 46% at 8% 0%, rgba(77, 216, 240, 0.07), transparent 72%),
-      radial-gradient(38% 40% at 46% 100%, rgba(255, 122, 61, 0.05), transparent 70%);
-    pointer-events: none;
+      radial-gradient(44% 46% at 84% 22%, rgba(216, 255, 62, 0.105), transparent 72%),
+      radial-gradient(34% 40% at 7% 80%, rgba(77, 216, 240, 0.045), transparent 75%);
   }
 
   .hero__inner {
     position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    gap: clamp(2rem, 4.5vw, 4.5rem);
+    width: 100%;
+  }
+
+  .hero__topline,
+  .hero__bottom {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .hero__topline {
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .hero__topline-divider {
+    color: var(--faint);
+    margin-inline: 0.35rem;
+  }
+
+  .hero__edition,
+  .hero__years {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .hero__overline {
+    margin-top: clamp(2.5rem, 7vh, 5.5rem);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
   }
 
   .hero__title {
-    margin-top: clamp(1rem, 2vw, 1.5rem);
-    font-size: clamp(3.15rem, 1.3rem + 6.3vw, 6.9rem);
+    position: relative;
+    z-index: 1;
+    margin-top: 1.1rem;
+    font-size: clamp(5.6rem, 14.2vw, 13.2rem);
     font-weight: 660;
-    line-height: 0.89;
-    letter-spacing: -0.042em;
+    line-height: 0.76;
+    letter-spacing: -0.085em;
+    text-transform: none;
+  }
+
+  .hero__title > span {
+    display: block;
+  }
+
+  .hero__title > span:nth-child(2) {
+    padding-left: 12.5vw;
+  }
+
+  .hero__last {
+    padding-left: 28vw;
   }
 
   .hero__title em {
@@ -236,177 +268,730 @@ const capabilityBlurb: Record<(typeof capabilities)[number]['id'], string> = {
     color: var(--accent);
   }
 
-  .hero__lede {
-    margin-top: clamp(1.15rem, 2.2vw, 1.65rem);
-    max-width: 48ch;
-    color: var(--text-2);
-    font-size: clamp(0.98rem, 0.94rem + 0.22vw, 1.08rem);
-    line-height: 1.7;
-  }
-
-  .hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    margin-top: clamp(1.4rem, 2.6vw, 2rem);
-  }
-
-  .hero__meta {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, max-content));
-    gap: 0.75rem clamp(1.25rem, 3vw, 2.5rem);
-    margin-top: clamp(1.75rem, 3.2vw, 2.5rem);
-    padding-top: 1.15rem;
+  .hero__bottom {
+    align-items: flex-end;
+    margin-top: clamp(2.5rem, 6vw, 5rem);
+    padding-top: 1rem;
     border-top: 1px solid var(--line);
   }
 
-  .hero__meta dt {
+  .hero__lede {
+    max-width: 47ch;
+    color: var(--text-2);
+    font-size: clamp(0.98rem, 0.92rem + 0.25vw, 1.08rem);
+    line-height: 1.72;
+  }
+
+  .hero__scroll {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.3rem;
+    color: var(--text);
+    text-decoration: none;
     font-family: var(--font-mono);
-    font-size: 0.58rem;
-    letter-spacing: 0.14em;
+    font-size: 0.64rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .hero__scroll-arrow {
+    display: grid;
+    width: 2.6rem;
+    height: 2.6rem;
+    place-items: center;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    color: var(--accent);
+    font-size: 1rem;
+    transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+  }
+
+  .hero__scroll:hover .hero__scroll-arrow {
+    transform: translateY(4px);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .hero__margin-note {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    writing-mode: vertical-rl;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--faint);
   }
 
-  .hero__meta dd {
-    margin-top: 0.25rem;
-    font-size: 0.82rem;
-    line-height: 1.4;
-    color: var(--text-2);
+  .hero__edge {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.45;
   }
 
-  .hero__interactive {
+  .journey {
+    padding: clamp(5rem, 10vw, 9rem) 0 clamp(5rem, 9vw, 8rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .journey__heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 0.65fr);
+    align-items: end;
+    gap: 3rem;
+    margin-bottom: clamp(3rem, 7vw, 6rem);
+  }
+
+  .journey__heading h2,
+  .work__heading h2,
+  .practice__statement h2 {
+    margin-top: 1.25rem;
+    font-size: clamp(3rem, 5.8vw, 6.1rem);
+    font-weight: 620;
+    letter-spacing: -0.065em;
+    line-height: 0.88;
+  }
+
+  .journey__heading h2 em,
+  .work__heading h2 em {
+    color: var(--accent);
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  .journey__heading > p,
+  .work__heading > p {
+    max-width: 42ch;
+    color: var(--text-2);
+    font-size: 0.98rem;
+    line-height: 1.75;
+  }
+
+  .journey__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: start;
+    gap: clamp(2rem, 6vw, 6rem);
+  }
+
+  .journey__visual {
+    position: sticky;
+    top: 6rem;
+    height: calc(100svh - 7.5rem);
+    min-height: 520px;
+    align-self: start;
+  }
+
+  .journey__visual :global(.throughline--story) {
+    height: 100%;
+  }
+
+  .journey__chapters {
     min-width: 0;
+  }
+
+  .journey__chapter {
+    min-height: min(76svh, 790px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(2.5rem, 6vh, 5rem) 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .journey__chapter:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .journey__chapter-top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: clamp(1.7rem, 3.5vw, 2.8rem);
+  }
+
+  .journey__chapter-number {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.13em;
+    color: var(--chapter-color);
+    text-transform: uppercase;
+  }
+
+  .journey__chapter-rule {
+    height: 1px;
+    flex: 1;
+    background: var(--line);
+  }
+
+  .journey__chapter-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--chapter-color);
+    box-shadow: 0 0 16px var(--chapter-color);
+  }
+
+  .journey__chapter h3 {
+    max-width: 13ch;
+    font-size: clamp(2.4rem, 4.2vw, 4.25rem);
+    line-height: 0.93;
+    letter-spacing: -0.06em;
+    font-weight: 620;
+  }
+
+  .journey__chapter-summary {
+    margin-top: 1.25rem;
+    max-width: 55ch;
+    color: var(--text-2);
+    font-size: 0.98rem;
+    line-height: 1.72;
+  }
+
+  .journey__artifacts {
+    list-style: none;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .journey__artifacts li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.85rem;
+    align-items: baseline;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .journey__artifact-index {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--chapter-color);
+  }
+
+  .journey__artifacts a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.2rem 1rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .journey__artifact-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.12rem, 1rem + 0.45vw, 1.45rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    transition: color 0.2s ease;
+  }
+
+  .journey__artifact-note {
+    grid-column: 1;
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .journey__artifact-arrow {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    color: var(--chapter-color);
+    transition: transform 0.2s ease;
+  }
+
+  .journey__artifacts a:hover .journey__artifact-name {
+    color: var(--chapter-color);
+  }
+
+  .journey__artifacts a:hover .journey__artifact-arrow {
+    transform: translate(3px, -3px);
+  }
+
+  .work {
+    padding: clamp(5rem, 10vw, 9rem) 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .work__topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .work__heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.6fr);
+    align-items: end;
+    gap: 3rem;
+    margin: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(3rem, 6vw, 5rem);
   }
 
   .work-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(1rem, 2vw, 1.6rem);
+    gap: clamp(1.4rem, 3vw, 2.5rem);
+    align-items: start;
   }
 
-  .work-grid > div {
-    display: flex;
+  .work-grid__item {
+    min-width: 0;
   }
 
-  .work-grid > div :global(.work-card) {
-    width: 100%;
+  .work-grid__item:first-child {
+    grid-column: 1 / -1;
   }
 
-  .caps {
-    list-style: none;
+  .work-grid__item:nth-child(3) {
+    margin-top: clamp(2rem, 8vw, 7rem);
+  }
+
+  .work-grid__item :global(.work-card) {
+    height: 100%;
+    border-radius: 2px;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .work-grid__item :global(.work-card:hover),
+  .work-grid__item :global(.work-card:focus-within) {
+    transform: none;
+    box-shadow: none;
+    border-color: color-mix(in srgb, var(--card-accent) 55%, transparent);
+  }
+
+  .work-grid__item:first-child :global(.work-card) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 0.75fr);
+  }
+
+  .work-grid__item:first-child :global(.work-card__media) {
+    height: 100%;
+    min-height: 440px;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  .work-grid__item:first-child :global(.work-card__image),
+  .work-grid__item:first-child :global(.work-card__video),
+  .work-grid__item:first-child :global(.work-card__type) {
+    height: 100%;
+    min-height: 440px;
+    aspect-ratio: auto;
+  }
+
+  .work-grid__item:first-child :global(.work-card__body) {
+    justify-content: center;
+    padding: clamp(1.4rem, 3vw, 3rem);
+  }
+
+  .work-grid__item:not(:first-child) :global(.work-card__media) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .work-grid__item:not(:first-child) :global(.work-card__body) {
+    padding-inline: 0;
+  }
+
+  .practice {
+    padding: clamp(5rem, 9vw, 8rem) 0;
     border-top: 1px solid var(--line);
   }
 
-  .caps__row {
+  .practice__inner {
     display: grid;
-    grid-template-columns: 3rem minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: clamp(0.75rem, 2vw, 2.5rem);
-    align-items: baseline;
-    padding: clamp(1rem, 2vw, 1.35rem) 0;
-    border-bottom: 1px solid var(--line);
-    transition: background 0.3s ease;
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.8fr);
+    gap: clamp(2rem, 6vw, 6rem);
   }
 
-  .caps__row:hover {
-    background: linear-gradient(90deg, rgba(216, 255, 62, 0.045), transparent 70%);
+  .practice__statement h2 {
+    font-size: clamp(3.2rem, 6vw, 6.2rem);
   }
 
-  .caps__num {
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    letter-spacing: 0.12em;
-    color: var(--accent);
+  .practice__body {
+    padding-top: 2.5rem;
   }
 
-  .caps__name {
-    font-family: var(--font-display);
-    font-size: clamp(1.15rem, 1rem + 0.7vw, 1.55rem);
-    font-weight: 600;
-    letter-spacing: -0.018em;
-    line-height: 1.15;
-  }
-
-  .caps__blurb {
+  .practice__body > p {
+    max-width: 53ch;
     color: var(--text-2);
-    font-size: 0.92rem;
-    line-height: 1.6;
-    max-width: 58ch;
+    font-size: 1.02rem;
+    line-height: 1.75;
   }
 
-  .machine-section {
-    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.014));
-  }
-
-  .trail-band {
-    padding-top: 0;
-  }
-
-  .trail-band__inner {
+  .practice__layers {
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 2rem;
-    padding: clamp(1.5rem, 3.5vw, 2.75rem);
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin: 2rem 0;
+  }
+
+  .practice__layers span {
+    padding: 0.48rem 0.72rem;
     border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    background:
-      radial-gradient(70% 120% at 100% 0%, rgba(216, 255, 62, 0.09), transparent 62%),
-      linear-gradient(140deg, var(--surface-2), #0a0e0b);
-  }
-
-  .trail-band__title {
-    margin-top: 0.9rem;
-    font-size: clamp(1.7rem, 1.25rem + 2vw, 2.85rem);
-    line-height: 1.04;
-    letter-spacing: -0.028em;
-    max-width: 20ch;
-  }
-
-  .trail-band__copy {
-    margin-top: 0.85rem;
-    max-width: 52ch;
+    border-radius: 999px;
+    font-size: 0.77rem;
     color: var(--text-2);
-    font-size: 0.96rem;
-    line-height: 1.66;
+  }
+
+  .detour {
+    position: relative;
+    overflow: hidden;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .detour__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+    padding-block: clamp(3rem, 7vw, 6rem);
+  }
+
+  .detour__aside {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    height: 100%;
+  }
+
+  .detour__index,
+  .detour__vertical {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .detour__vertical {
+    writing-mode: vertical-rl;
+    opacity: 0.65;
+  }
+
+  .detour__main {
+    max-width: 62rem;
+  }
+
+  .detour__main .eyebrow {
+    color: color-mix(in srgb, var(--accent-ink) 70%, transparent);
+  }
+
+  .detour__main h2 {
+    max-width: 13ch;
+    margin-top: 1.3rem;
+    font-size: clamp(3rem, 6.7vw, 7rem);
+    line-height: 0.88;
+    letter-spacing: -0.07em;
+    font-weight: 640;
+  }
+
+  .detour__main > p:not(.eyebrow) {
+    max-width: 53ch;
+    margin-top: 1.6rem;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: color-mix(in srgb, var(--accent-ink) 78%, transparent);
+  }
+
+  .detour__link {
+    display: inline-flex;
+    gap: 1.2rem;
+    align-items: center;
+    margin-top: 2rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid currentColor;
+    color: inherit;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .detour__link span {
+    font-size: 1rem;
+    transition: transform 0.2s ease;
+  }
+
+  .detour__link:hover span {
+    transform: translate(3px, -3px);
+  }
+
+  .detour__number {
+    align-self: end;
+    font-size: clamp(4rem, 12vw, 12rem);
+    line-height: 0.7;
+    letter-spacing: -0.1em;
+    font-weight: 650;
+    opacity: 0.12;
+  }
+
+  @supports (animation-timeline: view()) {
+    .journey__chapter h3,
+    .journey__chapter-summary,
+    .journey__artifacts {
+      animation: chapter-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 8% entry 48%;
+    }
+
+    .work-grid__item:not(:first-child) :global(.work-card__media) {
+      animation: media-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+
+  @keyframes chapter-arrive {
+    from { opacity: 0.45; transform: translateY(26px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes media-drift {
+    from { transform: translateY(12px); }
+    to { transform: translateY(-12px); }
   }
 
   @media (max-width: 1000px) {
-    .hero__inner {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
+    .hero__title {
+      font-size: clamp(5rem, 15vw, 10rem);
     }
 
-    .hero__interactive {
-      max-width: 44rem;
-      width: 100%;
+    .hero__margin-note {
+      display: none;
+    }
+
+    .journey__grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: 2rem;
+    }
+
+    .journey__visual {
+      top: 5rem;
+      height: calc(100svh - 6rem);
+      min-height: 440px;
+    }
+
+    .work-grid__item:first-child :global(.work-card) {
+      grid-template-columns: minmax(0, 1fr) minmax(17rem, 0.8fr);
     }
   }
 
   @media (max-width: 760px) {
+    .hero {
+      min-height: calc(90svh - 4rem);
+      padding-block: 2rem 3.5rem;
+    }
+
+    .hero__topline {
+      align-items: flex-start;
+    }
+
+    .hero__edition {
+      display: none;
+    }
+
+    .hero__overline {
+      margin-top: 3.8rem;
+      max-width: 20ch;
+      line-height: 1.6;
+    }
+
+    .hero__title {
+      font-size: clamp(4.35rem, 17.3vw, 8rem);
+      line-height: 0.81;
+      letter-spacing: -0.08em;
+    }
+
+    .hero__title > span:nth-child(2) {
+      padding-left: 7vw;
+    }
+
+    .hero__last {
+      padding-left: 20vw;
+    }
+
+    .hero__bottom {
+      align-items: flex-start;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+    }
+
+    .hero__lede {
+      grid-column: 1 / -1;
+      max-width: 48ch;
+    }
+
+    .hero__scroll {
+      justify-self: start;
+      align-self: center;
+    }
+
+    .hero__years {
+      justify-self: end;
+      align-self: center;
+    }
+
+    .journey__heading,
+    .work__heading,
+    .practice__inner {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .journey__heading h2,
+    .work__heading h2,
+    .practice__statement h2 {
+      font-size: clamp(3.2rem, 12vw, 5.4rem);
+    }
+
+    .journey__grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .journey__visual {
+      position: relative;
+      top: auto;
+      height: auto;
+      min-height: 0;
+      margin-bottom: 1rem;
+    }
+
+    .journey__visual :global(.throughline--story) {
+      min-height: 0;
+    }
+
+    .journey__chapter {
+      min-height: 0;
+      padding: 3rem 0 3.5rem;
+    }
+
+    .journey__chapter h3 {
+      max-width: 15ch;
+      font-size: clamp(2.6rem, 10vw, 4rem);
+    }
+
+    .journey__chapter-summary {
+      font-size: 0.94rem;
+    }
+
     .work-grid {
       grid-template-columns: 1fr;
     }
 
-    .trail-band__inner {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 1.35rem;
+    .work-grid__item:first-child {
+      grid-column: auto;
+    }
+
+    .work-grid__item:nth-child(3) {
+      margin-top: 0;
+    }
+
+    .work-grid__item:first-child :global(.work-card) {
+      display: flex;
+    }
+
+    .work-grid__item:first-child :global(.work-card__media),
+    .work-grid__item:first-child :global(.work-card__image),
+    .work-grid__item:first-child :global(.work-card__video),
+    .work-grid__item:first-child :global(.work-card__type) {
+      min-height: 0;
+      height: auto;
+      aspect-ratio: 16 / 10;
+    }
+
+    .work-grid__item:first-child :global(.work-card__media) {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .work-grid__item:first-child :global(.work-card__body),
+    .work-grid__item:not(:first-child) :global(.work-card__body) {
+      padding: 1.2rem 0;
+    }
+
+    .practice__body {
+      padding-top: 0;
+    }
+
+    .detour__inner {
+      grid-template-columns: 2rem minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    .detour__vertical {
+      display: none;
+    }
+
+    .detour__main h2 {
+      font-size: clamp(3.1rem, 12vw, 5.3rem);
+    }
+
+    .detour__number {
+      position: absolute;
+      right: 1.5rem;
+      bottom: 2.5rem;
+      font-size: 5rem;
     }
   }
 
-  @media (max-width: 620px) {
-    .hero__meta {
-      grid-template-columns: 1fr 1fr;
+  @media (max-width: 420px) {
+    .hero__title {
+      font-size: 17vw;
     }
 
-    .caps__row {
-      grid-template-columns: 2rem minmax(0, 1fr);
-      gap: 0.35rem 0.75rem;
+    .hero__topline .eyebrow {
+      font-size: 0.56rem;
     }
 
-    .caps__blurb {
-      grid-column: 2;
+    .journey__heading h2,
+    .work__heading h2,
+    .practice__statement h2 {
+      font-size: 3rem;
+    }
+
+    .detour__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .detour__aside {
+      height: auto;
+    }
+
+    .detour__index {
+      font-size: 0.56rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__scroll-arrow,
+    .journey__artifact-arrow,
+    .detour__link span {
+      transition: none;
+    }
+
+    .journey__chapter h3,
+    .journey__chapter-summary,
+    .journey__artifacts,
+    .work-grid__item :global(.work-card__media) {
+      animation: none !important;
+      transform: none !important;
+      opacity: 1 !important;
     }
   }
 </style>
