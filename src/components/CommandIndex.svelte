@@ -153,7 +153,7 @@
     <path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
   </svg>
   <span class="search-trigger__label">Search</span>
-  <span class="visually-hidden"> pages, case studies and selected chapters</span>
+  <span class="visually-hidden"> pages, work, Journal entries and selected chapters</span>
   <span class="search-trigger__kbd" aria-hidden="true">{shortcut}</span>
 </button>
 
@@ -182,7 +182,7 @@
         aria-controls="search-results"
         aria-autocomplete="list"
         aria-activedescendant={results.length ? `search-result-${active}` : undefined}
-        placeholder="Search case studies, chapters and case studies…"
+        placeholder="Search work, writing, projects and chapters…"
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
@@ -231,7 +231,7 @@
       <span><span class="kbd">↵</span> open</span>
       <span><span class="kbd">esc</span> close</span>
       {#if !query.trim()}
-        <span class="search-foot__note">Type to search the selected work and journey</span>
+        <span class="search-foot__note">Type to search writing, projects and the journey</span>
       {/if}
     </div>
   </div>
