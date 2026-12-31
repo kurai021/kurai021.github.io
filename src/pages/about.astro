@@ -1,644 +1,638 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import NodeMark from '../components/NodeMark.astro';
-import { getWorkCards } from '../lib/content';
-import { pad } from '../lib/format';
+import LocalTime from '../components/LocalTime.svelte';
 import { site } from '../lib/site';
+import { pad } from '../lib/format';
 
-const work = await getWorkCards();
+const capabilityBlocks = [
+  {
+    title: 'Product engineering',
+    body:
+      'I take a problem from framing through architecture, interface, testing and the release itself. That includes the unglamorous parts: packaging, update notes, recovery from failure and deciding what not to build.',
+    evidence: [
+      { label: 'HANJI — shipped Linux app, release 26.12.2', href: '/work/hanji/' },
+      { label: 'Palm Blasters — live client, server and deployment', href: '/work/palm-blasters/' },
+    ],
+  },
+  {
+    title: 'Interface & real-time interaction',
+    body:
+      'Interfaces where the input is richer than a click: webcam body tracking, keyboard-first writing tools, a worm whose visible behaviour is driven by a connectome model. I care about latency, feedback and fallbacks as much as the look.',
+    evidence: [
+      { label: 'Palm Blasters — local hand tracking in the browser', href: '/work/palm-blasters/' },
+      { label: 'C. Elegans Pet — live simulation in the Omarchy bar', href: '/work/c-elegans-pet/' },
+    ],
+  },
+  {
+    title: 'Desktop & Linux-native apps',
+    body:
+      'Applications that belong on the desktop rather than in another browser tab: Tauri 2 with Svelte 5, QML/Quickshell plugins, OWL launcher apps, AppImage and .deb packaging for x86_64 and ARM64.',
+    evidence: [
+      { label: 'HANJI — Tauri 2, Svelte 5, CodeMirror 6', href: '/work/hanji/' },
+      { label: 'Celeste for Omalauncher — C renderer with no webview', href: '/work/celeste-omalauncher/' },
+      { label: 'Omarchy shell experiments', href: '/work/#trail' },
+    ],
+  },
+  {
+    title: 'Systems & low-level engineering',
+    body:
+      'When the right answer is to own the layer underneath: a Rust browser workspace with its own HTML, CSS, layout, paint and JavaScript bytecode VM; a C game renderer that draws through a character grid; a WebAssembly x86 machine on this site.',
+    evidence: [
+      { label: 'Rust Web Browser — 12 crates, Phase 9', href: '/work/rust-web-browser/' },
+      { label: 'The live Linux machine', href: '/machine/' },
+    ],
+  },
+  {
+    title: 'Data & applied research',
+    body:
+      'Early-stage data and machine-learning products built with explicit limits. I am comfortable with protein language models, FASTA pipelines and GraphQL APIs, and equally comfortable saying what a model does not establish.',
+    evidence: [
+      { label: 'Telos Genomics — ESM-2 structural scoring prototype', href: '/work/telos-genomics/' },
+      { label: 'PanamaQL — GraphQL API for Panamá’s divisions', href: 'https://github.com/kurai021/panamaql' },
+    ],
+  },
+];
+
+const stackGroups = [
+  {
+    label: 'Languages',
+    items: ['TypeScript', 'JavaScript', 'Rust', 'C', 'Python', 'QML', 'SQL'],
+  },
+  {
+    label: 'Web & applications',
+    items: ['Svelte 5', 'Astro', 'Vite', 'CodeMirror 6', 'Tauri 2', 'Fastify', 'Node.js', 'WebSockets', 'SQLite'],
+  },
+  {
+    label: 'Interface & graphics',
+    items: ['Canvas 2D', 'wgpu (Vulkan / GL)', 'MediaPipe Tasks Vision', 'QML Canvas', 'Web Audio', 'A-Frame / WebVR'],
+  },
+  {
+    label: 'Systems & delivery',
+    items: ['Cargo workspaces', 'gcc', 'PulseAudio', 'AppImage', '.deb packaging', 'Docker', 'GitHub Actions', 'Linux (Arch / Omarchy)'],
+  },
+];
 
 const principles = [
   {
-    n: '01',
-    title: 'Carry the whole arc',
-    body: 'I’d rather carry a product from first sketch to shipped build than hand off a slice. Product decisions, interface design, application code, packaging and deployment are one continuous job.',
+    title: 'Finish the release',
+    body:
+      'A prototype is not done until someone can install or open it. HANJI ships as AppImage and .deb; Palm Blasters is playable at a public URL; the Omarchy pet installs with one command.',
   },
   {
-    n: '02',
-    title: 'Local-first where it matters',
-    body: 'Software should keep working when the network doesn’t, and your files should stay yours. That is an architectural decision before it is a tagline.',
+    title: 'Own the whole path when it teaches something',
+    body:
+      'Writing a browser engine, a C renderer and a QML plugin changes how I make decisions in higher-level code. It is not a rejection of existing tools — it is knowing where the edges are.',
   },
   {
-    n: '03',
-    title: 'Say exactly what it is',
-    body: 'A research prototype is labelled a prototype. A simplified simulation is labelled a simulation. Claiming less than you can prove is part of the craft, not a disclaimer bolted on at the end.',
+    title: 'Write the limits down',
+    body:
+      'C. Elegans Pet documents that visible homing is mostly an auxiliary layer; Telos-S labels forecasts as hypotheses. Honest constraints make a product easier to trust and easier to improve.',
   },
   {
-    n: '04',
-    title: 'Finish',
-    body: 'A smaller thing that installs, runs and gets used beats an ambitious thing that almost exists. Finishing is where most of the learning happens.',
+    title: 'Quiet by default',
+    body:
+      'Webcam frames never leave the browser in Palm Blasters; MediaPipe is pinned to a release without telemetry; this site has no analytics, cookies or tracking. The Linux machine only loads when you press Boot.',
+  },
+];
+
+const talks = [
+  {
+    year: '2015',
+    name: 'ECSL 2015 — “Javascript creativo, el poder de Firefox OS”',
+    href: 'https://github.com/kurai021/ECSL_2015',
+  },
+  {
+    year: '2015',
+    name: 'FLISoL Panamá — workshop materials',
+    href: 'https://github.com/kurai021/FLISoL-Taller-2015',
+  },
+  {
+    year: '2016',
+    name: 'ECSL 2016 — “Manejando sensores con JS y Arduino”',
+    href: 'https://github.com/kurai021/ECSL2016-JS-Arduino',
+  },
+  {
+    year: '2017',
+    name: 'MozActivate 2017 — A-Frame talk and slides',
+    href: 'https://github.com/kurai021/MozActivate2017',
+  },
+  {
+    year: '2020',
+    name: 'Mozilla Community Conf 2020 — Mozilla Voice',
+    href: 'https://github.com/kurai021/communityconf2020_mozillavoice',
   },
 ];
 ---
 
 <BaseLayout
   title="About — Richard Armuelles"
-  description="Richard Armuelles is an independent software developer and product builder in Panamá. Background, working approach, and how to get in touch."
+  description="What Richard Armuelles can bring to a software project: product engineering, interface and real-time work, Linux-native desktop apps, systems engineering and applied data research."
 >
   <main id="main">
-    <header class="about-head">
-      <div class="container">
-        <p class="eyebrow about-head__eyebrow">
-          <span class="eyebrow__dot" aria-hidden="true"></span>
-          About · Richard Armuelles
+    <header class="page-head">
+      <div class="container page-head__inner">
+        <p class="eyebrow">
+          <span class="eyebrow__mark" aria-hidden="true"></span>
+          About · Panamá · UTC−5
         </p>
-        <div class="about-head__grid">
-          <h1 class="about-head__title display">
-            Product thinking,<br />
-            <em>engineered.</em>
-          </h1>
-          <div class="about-head__side">
+        <div class="page-head__grid">
+          <h1 class="page-head__title">What can I bring to your next software project?</h1>
+          <div class="page-head__lede">
             <p>
-              Independent software developer and product builder in Panamá. I design, code and ship
-              complete applications — and I write down what the process teaches.
+              I’m Richard Armuelles, an independent software developer and product builder. I work
+              where product thinking, interface craft and systems engineering meet — and I prefer
+              to show that through shipped software rather than adjectives.
             </p>
-            <a class="link-arrow" href="#contact">
-              Get in touch <span aria-hidden="true">↓</span>
-            </a>
+            <div class="about-head__actions">
+              <a class="btn btn--primary" href={`mailto:${site.email}`}>
+                Start a conversation <span class="btn__arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="btn" href={site.github} target="_blank" rel="noopener noreferrer">
+                GitHub <span class="btn__arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
     </header>
 
-    <div class="about-body container">
-      <div class="about-grid">
-        <aside class="id-card" aria-label="Profile summary">
-          <div class="id-card__top">
-            <NodeMark class="id-card__mark" />
-            <span>Index card · 001</span>
-          </div>
-          <div class="id-card__mono" aria-hidden="true">
-            <span class="id-card__initial">R</span><span class="id-card__dot">.</span><span class="id-card__initial id-card__initial--italic">A</span>
-          </div>
-          <dl class="id-card__facts">
-            <div>
-              <dt>Name</dt>
-              <dd>Richard Armuelles</dd>
-            </div>
-            <div>
-              <dt>Role</dt>
-              <dd>Independent software developer &amp; product builder</dd>
-            </div>
-            <div>
-              <dt>Base</dt>
-              <dd>Panamá, Panamá · {site.utcOffset}</dd>
-            </div>
-            <div>
-              <dt>Working on</dt>
-              <dd>HANJI, Telos Genomics, small experiments</dd>
-            </div>
-            <div>
-              <dt>Contact</dt>
-              <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
-            </div>
-          </dl>
-          <div class="id-card__foot">
-            <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-            <a href="/journal/">Journal</a>
-          </div>
-        </aside>
+    <section class="section section--line" aria-labelledby="about-caps-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow"><span class="eyebrow__num">01</span> Capabilities</span>
+          <span class="section-head__rule"></span>
+          <span class="section-head__meta">Backed by public work</span>
+        </div>
+        <h2 id="about-caps-title" class="visually-hidden">Capabilities</h2>
 
-        <div class="about-main">
-          <section class="about-section" aria-labelledby="story-title" data-reveal>
-            <div class="about-section__head">
-              <span class="eyebrow"><span class="eyebrow__num">01</span> A short version</span>
-              <span class="about-section__rule"></span>
-            </div>
-            <h2 id="story-title" class="about-section__title display">
-              Software is the craft. <em>Usefulness is the point.</em>
-            </h2>
-            <div class="about-section__prose prose">
-              <p>
-                I’m Richard Armuelles, an independent software developer and product builder based in
-                Panamá. I build complete products — the kind where the interface, the application
-                logic, and the way the thing gets into someone’s hands are one continuous piece of
-                work.
-              </p>
-              <p>
-                My work sits where product thinking meets engineering. <a href="/work/hanji/">HANJI</a>,
-                my Markdown editor for Linux, began with a small irritation: writing tools usually make
-                you choose between seeing your Markdown source and seeing your prose. Building it has
-                meant shaping the interface, writing the application, and handling the unglamorous
-                last mile — packaging, releases and distribution.
-              </p>
-              <p>
-                I’m also drawn to questions that don’t have an obvious product shape yet. Can a
-                protein language model add a useful structural signal to genomic surveillance before
-                labels catch up? What does a connectome feel like when you can poke it? Can a webcam
-                turn your whole body into a game controller? I build those as
-                <a href="/work/">experiments</a>, and I try to be precise about what they do and do
-                not prove.
-              </p>
-            </div>
-          </section>
-
-          <section class="about-section" aria-labelledby="principles-title" data-reveal>
-            <div class="about-section__head">
-              <span class="eyebrow"><span class="eyebrow__num">02</span> How I work</span>
-              <span class="about-section__rule"></span>
-            </div>
-            <h2 id="principles-title" class="about-section__title display">
-              Four habits I keep coming back to.
-            </h2>
-            <ol class="principles">
-              {principles.map((item) => (
-                <li class="principle">
-                  <span class="principle__num" aria-hidden="true">{item.n}</span>
-                  <div class="principle__body">
-                    <h3 class="principle__title">{item.title}</h3>
-                    <p>{item.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section class="about-section" aria-labelledby="now-title" data-reveal>
-            <div class="about-section__head">
-              <span class="eyebrow"><span class="eyebrow__num">03</span> On the bench</span>
-              <span class="about-section__rule"></span>
-            </div>
-            <h2 id="now-title" class="about-section__title display">
-              Things currently <em>taking shape.</em>
-            </h2>
-            <ul class="bench">
-              {work.map((item) => (
-                <li>
-                  <a class="bench__link" href={item.href}>
-                    <span class="bench__num" aria-hidden="true">{pad(item.order)}</span>
-                    <span class="bench__body">
-                      <span class="bench__title display">{item.title}</span>
-                      <span class="bench__kind">{item.kind}</span>
-                      <span class="bench__status">{item.status}</span>
-                    </span>
-                    <span class="bench__arrow" aria-hidden="true">→</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p class="bench__note">
-              Each project page states its status plainly. Some are finished products, some are
-              exploratory prototypes — the distinction matters.
-            </p>
-          </section>
-
-          <section class="about-section about-contact" id="contact" aria-labelledby="contact-title" data-reveal>
-            <div class="about-section__head">
-              <span class="eyebrow"><span class="eyebrow__num">04</span> Working together</span>
-              <span class="about-section__rule"></span>
-            </div>
-            <h2 id="contact-title" class="about-section__title display">
-              Good conversations start <em>with a real problem.</em>
-            </h2>
-            <div class="about-contact__body">
-              <p>
-                I’m interested in conversations about software products, technical problems, and
-                collaborations where product thinking and engineering have to meet. If you’re
-                building something and want a hand carrying it from idea to working software, write
-                to me with a little context and what you’re hoping to make.
-              </p>
-              <div class="about-contact__actions">
-                <a class="btn btn--solid" href={`mailto:${site.email}`}>
-                  {site.email} <span class="btn__arrow" aria-hidden="true">→</span>
-                </a>
-                <a class="btn" href={site.github} target="_blank" rel="noopener noreferrer">
-                  GitHub <span class="btn__arrow" aria-hidden="true">↗</span>
-                </a>
+        <ul class="about-caps">
+          {capabilityBlocks.map((block, i) => (
+            <li class="about-caps__item">
+              <span class="about-caps__num">{pad(i + 1)}</span>
+              <div class="about-caps__body">
+                <h3>{block.title}</h3>
+                <p>{block.body}</p>
+                <ul class="about-caps__evidence" aria-label="Evidence">
+                  {block.evidence.map((link) => (
+                    <li>
+                      <a
+                        class="link-arrow about-caps__link"
+                        href={link.href}
+                        target={link.href.startsWith('http') ? '_blank' : undefined}
+                        rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                      >
+                        {link.label} <span aria-hidden="true">→</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="about-stack-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow"><span class="eyebrow__num">02</span> Tools I reach for</span>
+          <span class="section-head__rule"></span>
+          <span class="section-head__meta">Working stack</span>
+        </div>
+        <div class="section-intro">
+          <h2 id="about-stack-title" class="section-intro__title">A practical stack, chosen per problem.</h2>
+          <div class="section-intro__side">
+            <p>
+              Not every project needs every tool. These are the ones I use to ship real software,
+              from a keyboard-first desktop editor to a Rust rendering pipeline.
+            </p>
+          </div>
+        </div>
+
+        <div class="stack-grid">
+          {stackGroups.map((group) => (
+            <div class="stack-col">
+              <h3>{group.label}</h3>
+              <ul>
+                {group.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
             </div>
-          </section>
+          ))}
         </div>
       </div>
-    </div>
+    </section>
+
+    <section class="section section--line" aria-labelledby="about-principles-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow"><span class="eyebrow__num">03</span> How I work</span>
+          <span class="section-head__rule"></span>
+          <span class="section-head__meta">Four habits</span>
+        </div>
+        <div class="section-intro">
+          <h2 id="about-principles-title" class="section-intro__title">Principles visible in the work.</h2>
+          <div class="section-intro__side">
+            <p>
+              Working with one developer end to end works best when expectations are concrete. These
+              are the ones I hold myself to.
+            </p>
+          </div>
+        </div>
+
+        <div class="principles">
+          {principles.map((item, i) => (
+            <article class="principle">
+              <span class="principle__num">{pad(i + 1)}</span>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="about-talks-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow"><span class="eyebrow__num">04</span> Talks &amp; community</span>
+          <span class="section-head__rule"></span>
+          <span class="section-head__meta">From the public archive</span>
+        </div>
+        <div class="section-intro">
+          <h2 id="about-talks-title" class="section-intro__title">Teaching what I was learning.</h2>
+          <div class="section-intro__side">
+            <p>
+              Between 2015 and 2020 I gave talks and workshops on creative JavaScript, Firefox OS,
+              Arduino sensors, WebVR and Mozilla Voice. The repositories hold the slides and
+              examples.
+            </p>
+          </div>
+        </div>
+
+        <ul class="talks">
+          {talks.map((talk) => (
+            <li>
+              <span class="talks__year">{talk.year}</span>
+              <a class="talks__name" href={talk.href} target="_blank" rel="noopener noreferrer">
+                {talk.name} <span class="talks__ext" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section--line about-contact" aria-labelledby="about-contact-title">
+      <div class="container">
+        <div class="about-contact__inner">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__mark" aria-hidden="true"></span> Contact</p>
+            <h2 id="about-contact-title" class="about-contact__title">Tell me what you’re trying to ship.</h2>
+            <p class="about-contact__copy">
+              A useful first message says what the product or problem is, who it is for, what
+              constraints already exist and where you think an independent developer can help. I
+              read every message and reply when there is a real fit.
+            </p>
+          </div>
+          <div class="about-contact__card">
+            <a class="about-contact__email" href={`mailto:${site.email}`}>{site.email}</a>
+            <dl>
+              <div>
+                <dt>Location</dt>
+                <dd>Panamá, Panamá</dd>
+              </div>
+              <div>
+                <dt>Time zone</dt>
+                <dd>UTC−5</dd>
+              </div>
+              <div>
+                <dt>Code</dt>
+                <dd>
+                  <a href={site.github} target="_blank" rel="noopener noreferrer">
+                    github.com/kurai021 <span aria-hidden="true">↗</span>
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt>Now</dt>
+                <dd><LocalTime client:idle /></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 </BaseLayout>
 
 <style>
-  /* ---------- Header ---------- */
-  .about-head {
-    padding-top: clamp(3rem, 7vw, 6rem);
-    padding-bottom: clamp(2.75rem, 5.5vw, 4.5rem);
-  }
-
-  .about-head__eyebrow {
-    color: var(--paper-2);
-  }
-
-  .about-head__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.55fr);
-    gap: clamp(2rem, 5vw, 5rem);
-    align-items: end;
-    margin-top: clamp(1.5rem, 3vw, 2.5rem);
-  }
-
-  .about-head__title {
-    font-size: clamp(3rem, 1.55rem + 6.6vw, 7.6rem);
-    line-height: 0.88;
-    letter-spacing: -0.032em;
-  }
-
-  .about-head__title em {
-    color: var(--signal);
-  }
-
-  .about-head__side {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.4rem;
-    padding-bottom: 0.5rem;
-  }
-
-  .about-head__side p {
-    color: var(--paper-2);
-    line-height: 1.68;
-    max-width: 34ch;
-  }
-
-  /* ---------- Layout ---------- */
-  .about-body {
-    padding-bottom: clamp(1rem, 3vw, 2rem);
-  }
-
-  .about-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr);
-    gap: clamp(2.25rem, 6vw, 6.5rem);
-    align-items: start;
-    padding-top: clamp(2.25rem, 4.5vw, 3.5rem);
-    border-top: 1px solid var(--line);
-  }
-
-  /* ---------- ID card ---------- */
-  .id-card {
-    position: sticky;
-    top: calc(var(--header-h) + 2rem);
-    border: 1px solid var(--line-strong);
-    background:
-      radial-gradient(90% 70% at 80% 0%, rgba(255, 90, 42, 0.12), transparent 65%),
-      linear-gradient(165deg, #13161a, #0b0d10 75%);
-    padding: 1.15rem 1.25rem 1.25rem;
-    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
-  }
-
-  .id-card__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    padding-bottom: 0.9rem;
-    border-bottom: 1px solid var(--line);
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .id-card__top :global(.id-card__mark) {
-    width: 22px;
-    height: 22px;
-    color: var(--paper);
-  }
-
-  .id-card__mono {
-    display: flex;
-    align-items: baseline;
-    padding-block: 1rem 0.85rem;
-    font-family: var(--font-display);
-    font-size: clamp(4.75rem, 5.5vw, 6.25rem);
-    font-weight: 500;
-    line-height: 0.82;
-    letter-spacing: -0.04em;
-    color: var(--paper);
-  }
-
-  .id-card__dot {
-    color: var(--signal);
-  }
-
-  .id-card__initial--italic {
-    font-style: italic;
-    font-weight: 400;
-  }
-
-  .id-card__facts {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .id-card__facts > div {
-    display: grid;
-    grid-template-columns: 4.6rem minmax(0, 1fr);
-    gap: 0.75rem;
-    padding: 0.6rem 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .id-card__facts dt {
-    font-family: var(--font-mono);
-    font-size: 0.58rem;
-    letter-spacing: 0.14em;
-    line-height: 1.9;
-    text-transform: uppercase;
-    color: var(--faint);
-  }
-
-  .id-card__facts dd {
-    font-size: 0.8rem;
-    line-height: 1.5;
-    color: var(--paper-2);
-    overflow-wrap: anywhere;
-  }
-
-  .id-card__facts a {
-    color: var(--paper-2);
-    text-decoration-color: var(--signal);
-    text-underline-offset: 0.2em;
-  }
-
-  .id-card__facts a:hover {
-    color: var(--signal);
-  }
-
-  .id-card__foot {
-    display: flex;
-    gap: 1.25rem;
-    padding-top: 0.85rem;
-    margin-top: 0.25rem;
-    border-top: 1px solid var(--line);
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .id-card__foot a {
-    color: var(--paper-2);
-    text-decoration: none;
-    transition: color 0.2s ease;
-  }
-
-  .id-card__foot a:hover {
-    color: var(--signal);
-  }
-
-  /* ---------- Sections ---------- */
-  .about-main {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(3.5rem, 7vw, 6rem);
-    min-width: 0;
-  }
-
-  .about-section__head {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
-  }
-
-  .about-section__rule {
-    flex: 1;
-    height: 1px;
-    background: var(--line);
-  }
-
-  .about-section__title {
-    font-size: clamp(2.1rem, 1.3rem + 2.8vw, 3.9rem);
-    line-height: 1.03;
-    letter-spacing: -0.024em;
-    max-width: 22ch;
-  }
-
-  .about-section__title em {
-    color: var(--signal);
-  }
-
-  .about-section__prose {
-    margin-top: clamp(1.5rem, 3vw, 2.1rem);
-    display: flex;
-    flex-direction: column;
-    gap: 1.35rem;
-    max-width: 44rem;
-  }
-
-  .about-section__prose p {
-    margin: 0;
-  }
-
-  /* ---------- Principles ---------- */
-  .principles {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0;
-    margin-top: clamp(1.75rem, 3.5vw, 2.75rem);
-    border-top: 1px solid var(--line);
-  }
-
-  .principle {
-    display: flex;
-    gap: 1rem;
-    padding: 1.4rem 1.6rem 1.5rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .principle:nth-child(odd) {
-    border-right: 1px solid var(--line);
-    padding-right: 1.75rem;
-  }
-
-  .principle:nth-child(even) {
-    padding-left: 1.75rem;
-  }
-
-  .principle__num {
-    flex: none;
-    padding-top: 0.2rem;
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.12em;
-    color: var(--signal);
-  }
-
-  .principle__title {
-    font-family: var(--font-display);
-    font-size: 1.45rem;
-    font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -0.012em;
-    color: var(--paper);
-  }
-
-  .principle__body p {
-    margin-top: 0.55rem;
-    font-size: 0.9rem;
-    line-height: 1.65;
-    color: var(--muted);
-    max-width: 36ch;
-  }
-
-  /* ---------- Bench ---------- */
-  .bench {
-    list-style: none;
-    border-top: 1px solid var(--line);
-    margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
-  }
-
-  .bench li {
-    border-bottom: 1px solid var(--line);
-  }
-
-  .bench__link {
-    display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr) 2.2rem;
-    gap: 1rem;
-    align-items: center;
-    padding: 1.15rem 0.25rem;
-    color: var(--paper);
-    text-decoration: none;
-  }
-
-  .bench__num {
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.1em;
-    color: var(--faint);
-    transition: color 0.25s ease;
-  }
-
-  .bench__body {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.2rem 1rem;
-    min-width: 0;
-  }
-
-  .bench__title {
-    font-size: clamp(1.55rem, 1.3rem + 1vw, 2.15rem);
-    line-height: 1;
-    transition: color 0.25s ease;
-  }
-
-  .bench__kind,
-  .bench__status {
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
-    letter-spacing: 0.1em;
-    line-height: 1.5;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .bench__status {
-    color: var(--faint);
-  }
-
-  .bench__arrow {
-    justify-self: end;
-    color: var(--muted);
-    transition:
-      color 0.25s ease,
-      transform 0.35s var(--ease);
-  }
-
-  .bench__link:hover .bench__title,
-  .bench__link:focus-visible .bench__title {
-    color: var(--signal);
-  }
-
-  .bench__link:hover .bench__num,
-  .bench__link:focus-visible .bench__num {
-    color: var(--signal);
-  }
-
-  .bench__link:hover .bench__arrow,
-  .bench__link:focus-visible .bench__arrow {
-    color: var(--signal);
-    transform: translateX(4px);
-  }
-
-  .bench__note {
-    margin-top: 1.15rem;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    line-height: 1.75;
-    color: var(--muted);
-    max-width: 58ch;
-  }
-
-  /* ---------- Contact ---------- */
-  .about-contact {
-    scroll-margin-top: calc(var(--header-h) + 2rem);
-  }
-
-  .about-contact__body {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.75rem;
-    margin-top: clamp(1.5rem, 3vw, 2.1rem);
-    padding: clamp(1.4rem, 3vw, 2.25rem);
-    border: 1px solid var(--line);
-    background:
-      radial-gradient(80% 120% at 100% 0%, rgba(255, 90, 42, 0.1), transparent 62%),
-      var(--ink-2);
-  }
-
-  .about-contact__body p {
-    color: var(--paper-2);
-    line-height: 1.7;
-    max-width: 52ch;
-  }
-
-  .about-contact__actions {
+  .about-head__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
   }
 
-  /* ---------- Responsive ---------- */
-  @media (max-width: 980px) {
-    .about-head__grid {
+  .about-caps {
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .about-caps__item {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: clamp(0.75rem, 2vw, 2rem);
+    padding: clamp(1.5rem, 3.2vw, 2.4rem) 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .about-caps__num {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    padding-top: 0.42rem;
+  }
+
+  .about-caps__body {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: 0.75rem clamp(1.25rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  .about-caps__body h3 {
+    font-size: clamp(1.4rem, 1.15rem + 0.95vw, 2rem);
+    line-height: 1.08;
+    letter-spacing: -0.022em;
+    max-width: 16ch;
+  }
+
+  .about-caps__body p {
+    color: var(--text-2);
+    font-size: 0.98rem;
+    line-height: 1.7;
+    max-width: 60ch;
+  }
+
+  .about-caps__evidence {
+    grid-column: 2;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 1.25rem;
+    margin-top: 0.25rem;
+  }
+
+  .about-caps__link {
+    font-size: 0.64rem;
+    border-bottom-color: transparent;
+    color: var(--text-2);
+  }
+
+  .about-caps__link:hover {
+    color: var(--accent);
+  }
+
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--line);
+    padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .stack-col h3 {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .stack-col ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .stack-col li {
+    padding: 0.36rem 0.68rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 0.82rem;
+    line-height: 1.35;
+    color: var(--text-2);
+  }
+
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .principle {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: clamp(1.25rem, 2.8vw, 2.1rem);
+    background: var(--surface);
+  }
+
+  .principle__num {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+  }
+
+  .principle h3 {
+    font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.65rem);
+    letter-spacing: -0.018em;
+    line-height: 1.12;
+  }
+
+  .principle p {
+    color: var(--text-2);
+    font-size: 0.93rem;
+    line-height: 1.68;
+    max-width: 48ch;
+  }
+
+  .talks {
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .talks li {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .talks__year {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .talks__name {
+    color: var(--text);
+    font-size: 0.98rem;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .talks__name:hover {
+    color: var(--accent);
+  }
+
+  .talks__ext {
+    margin-left: 0.25rem;
+    font-size: 0.78rem;
+    color: var(--faint);
+  }
+
+  .about-contact__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+
+  .about-contact__title {
+    margin-top: 1rem;
+    font-size: clamp(2.3rem, 1.4rem + 3.6vw, 4.6rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    max-width: 16ch;
+  }
+
+  .about-contact__copy {
+    margin-top: 1.25rem;
+    max-width: 54ch;
+    color: var(--text-2);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .about-contact__card {
+    padding: clamp(1.25rem, 2.8vw, 2rem);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(80% 90% at 100% 0%, rgba(216, 255, 62, 0.09), transparent 62%),
+      linear-gradient(160deg, var(--surface-2), var(--surface));
+  }
+
+  .about-contact__email {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1.1rem + 1.1vw, 1.95rem);
+    font-weight: 620;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-strong);
+    padding-bottom: 0.2rem;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease;
+    overflow-wrap: anywhere;
+  }
+
+  .about-contact__email:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .about-contact__card dl {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
+  }
+
+  .about-contact__card dl > div {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: baseline;
+  }
+
+  .about-contact__card dt {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .about-contact__card dd {
+    font-size: 0.88rem;
+    color: var(--text-2);
+    min-width: 0;
+  }
+
+  .about-contact__card dd a {
+    color: var(--text);
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.2em;
+  }
+
+  .about-contact__card dd a:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    .about-caps__body {
       grid-template-columns: 1fr;
-      align-items: start;
     }
 
-    .about-head__side p {
-      max-width: 44ch;
+    .about-caps__evidence {
+      grid-column: 1;
     }
 
-    .about-grid {
+    .stack-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .about-contact__inner {
       grid-template-columns: 1fr;
-    }
-
-    .id-card {
-      position: static;
-      max-width: 30rem;
     }
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 620px) {
+    .about-caps__item {
+      grid-template-columns: 2.2rem minmax(0, 1fr);
+    }
+
+    .stack-grid {
+      grid-template-columns: 1fr;
+    }
+
     .principles {
       grid-template-columns: 1fr;
     }
 
-    .principle:nth-child(odd),
-    .principle:nth-child(even) {
-      border-right: 0;
-      padding-inline: 0;
-    }
-
-    .id-card__facts > div {
-      grid-template-columns: 4rem minmax(0, 1fr);
-    }
-
-    .about-contact__actions .btn {
-      width: 100%;
-      overflow-wrap: anywhere;
+    .talks li {
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+      gap: 0.5rem;
     }
   }
 </style>

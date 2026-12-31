@@ -1,0 +1,297 @@
+---
+import ProjectVideo from './ProjectVideo.svelte';
+import { pad } from '../lib/format';
+import type { WorkCard } from '../lib/site';
+
+interface Props {
+  item: WorkCard;
+  index: number;
+  featured?: boolean;
+}
+
+const { item, index, featured = false } = Astro.props;
+const cover = item.cover;
+---
+
+<article
+  class:list={['work-card', { 'work-card--featured': featured }]}
+  style={`--card-accent: ${item.accent}`}
+  data-capabilities={item.capabilities.join(' ')}
+  data-work-card
+>
+  <a class="work-card__media" href={item.href} tabindex="-1" aria-hidden="true">
+    {cover.type === 'video' && (
+      <div class="work-card__video">
+        <ProjectVideo
+          client:visible
+          src={cover.src}
+          srcMp4={cover.srcMp4}
+          poster={cover.poster}
+          alt={cover.alt}
+        />
+      </div>
+    )}
+    {cover.type === 'image' && (
+      <div class:list={['work-card__image', `tone-${cover.tone}`, `fit-${cover.fit}`]}>
+        <img src={cover.src} alt={cover.alt} loading="lazy" decoding="async" />
+      </div>
+    )}
+    {cover.type === 'type' && (
+      <div class="work-card__type">
+        <span class="work-card__type-eyebrow">{cover.eyebrow}</span>
+        <ul class="work-card__type-lines" aria-label={cover.eyebrow}>
+          {cover.lines.map((line) => (
+            <li>{line}</li>
+          ))}
+        </ul>
+        {cover.footnote && <span class="work-card__type-foot">{cover.footnote}</span>}
+      </div>
+    )}
+  </a>
+
+  <div class="work-card__body">
+    <div class="work-card__meta">
+      <span class="work-card__num">{pad(index)}</span>
+      <span>{item.kind}</span>
+      <span class="work-card__dot" aria-hidden="true"></span>
+      <span class="work-card__status">{item.status}</span>
+    </div>
+
+    <h3 class="work-card__title">
+      <a href={item.href}>{item.title}</a>
+    </h3>
+    <p class="work-card__tagline">{item.tagline}</p>
+
+    <ul class="work-card__stack" aria-label="Stack">
+      {item.stack.slice(0, 4).map((tech) => (
+        <li>{tech}</li>
+      ))}
+    </ul>
+
+    <a class="link-arrow work-card__link" href={item.href}>
+      Read the case study <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</article>
+
+<style>
+  .work-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, var(--surface), var(--surface) 55%, #0b0f0c);
+    overflow: hidden;
+    transition:
+      border-color 0.35s ease,
+      transform 0.5s var(--ease),
+      box-shadow 0.5s var(--ease);
+  }
+
+  .work-card:hover,
+  .work-card:focus-within {
+    border-color: color-mix(in srgb, var(--card-accent) 45%, transparent);
+    transform: translateY(-4px);
+    box-shadow: 0 30px 70px -35px color-mix(in srgb, var(--card-accent) 30%, transparent);
+  }
+
+  .work-card__media {
+    display: block;
+    border-bottom: 1px solid var(--line);
+    background: #060807;
+    text-decoration: none;
+  }
+
+  .work-card__image,
+  .work-card__video,
+  .work-card__type {
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .work-card__image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .work-card__image.tone-neutral {
+    background: #0a0e0b;
+  }
+
+  .work-card__image.tone-warm {
+    background: #f2eadc;
+  }
+
+  .work-card__image.tone-dark {
+    background: #060807;
+  }
+
+  .work-card__image.fit-wide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform 0.8s var(--ease);
+  }
+
+  .work-card__image.fit-contain img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.8s var(--ease);
+  }
+
+  .work-card:hover .work-card__image img {
+    transform: scale(1.025);
+  }
+
+  .work-card__video :global(.pv) {
+    border-radius: 0;
+  }
+
+  .work-card__type {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 2.6vw, 2rem);
+    background:
+      radial-gradient(85% 100% at 0% 0%, color-mix(in srgb, var(--card-accent) 20%, transparent), transparent 62%),
+      linear-gradient(150deg, #0d120e, #070a08);
+  }
+
+  .work-card__type-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--card-accent);
+  }
+
+  .work-card__type-lines {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: clamp(0.9rem, 0.75rem + 0.6vw, 1.25rem);
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .work-card__type-lines li::before {
+    content: '· ';
+    color: var(--card-accent);
+  }
+
+  .work-card__type-foot {
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--muted);
+    max-width: 44ch;
+  }
+
+  .work-card__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+    flex: 1;
+    padding: clamp(1.1rem, 2.2vw, 1.65rem);
+  }
+
+  .work-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .work-card__num {
+    color: var(--card-accent);
+  }
+
+  .work-card__dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--faint);
+  }
+
+  .work-card__status {
+    color: var(--faint);
+  }
+
+  .work-card__title {
+    font-size: clamp(1.65rem, 1.25rem + 1.4vw, 2.35rem);
+    font-weight: 640;
+    line-height: 1.02;
+    letter-spacing: -0.028em;
+  }
+
+  .work-card__title a {
+    color: var(--text);
+    text-decoration: none;
+    background-image: linear-gradient(var(--card-accent), var(--card-accent));
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    transition:
+      color 0.25s ease,
+      background-size 0.4s var(--ease);
+  }
+
+  .work-card__title a:hover {
+    color: var(--card-accent);
+    background-size: 100% 1px;
+  }
+
+  .work-card__tagline {
+    color: var(--text-2);
+    font-size: 0.95rem;
+    line-height: 1.58;
+    max-width: 44ch;
+  }
+
+  .work-card__stack {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.15rem;
+  }
+
+  .work-card__stack li {
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .work-card__link {
+    margin-top: auto;
+    padding-top: 0.9rem;
+    border-bottom-color: transparent;
+    color: var(--text-2);
+  }
+
+  .work-card__link:hover {
+    color: var(--card-accent);
+    border-bottom-color: transparent;
+  }
+
+  .work-card--featured .work-card__title {
+    font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.75rem);
+  }
+</style>

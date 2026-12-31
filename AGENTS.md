@@ -10,12 +10,13 @@ This document is a living brief, not a final specification. Some decisions are i
 
 ## Agreed direction
 
-- Overall direction: **hybrid** — editorial publication + experimental digital experience + serious software portfolio.
-- Visual ambition: **wild**. The result should be distinctive enough to submit to Awwwards with pride, not merely another conventional developer portfolio.
-- The ambition is in art direction and execution, not in making the site difficult to use.
+- Overall direction: **interactive software-product experience** — the site itself demonstrates software craft through discovery and interaction, while remaining a serious portfolio backed by honest evidence.
+- v1's "Ink & Signal" editorial/specimen-cabinet direction was rejected by the owner as too journal-like and self-descriptive. v2 is **Throughline**.
+- Visual ambition: **wild** in art direction and execution, not in usability. Distinctive enough to submit to Awwwards with pride, never a generic developer portfolio.
 - The site should feel authored and sophisticated, not like a generic agency template.
 - A conventional, readable vertical page structure is acceptable. Do not assume horizontal scrolling is required to make the site interesting.
-- The journal/blog is a first-class part of the site and should use Markdown content files.
+- The development journey should be central, backed by real GitHub evidence. Never invent dates, achievements, users, metrics, clients or experience.
+- A journal is deferred until real writing exists; do not ship placeholder articles. Work with substantive real content should use Markdown content files.
 - Astro is the content and page foundation. Svelte should be used wherever interactive components genuinely benefit from it; do not impose a rule that limits Svelte to a tiny number of isolated widgets.
 - The site should remain useful and navigable when optional client-side experiences are unavailable.
 
@@ -66,13 +67,15 @@ Do not implement these simply because they are technically possible. Each intera
 
 ## Information architecture direction
 
-A likely structure is:
-- **Home** — concise positioning, a distinctive visual idea, selected work, and routes into the rest of the site.
-- **Work** — projects and case studies, with clear ownership, role, context, technologies, and current status.
-- **Journal** — Markdown-powered articles, notes, and technical writing.
-- **About** — background, working approach, selected experience, and contact.
+v2 structure:
+- **Home** — interactive introduction (Throughline hero plus the real Linux machine), selected evidence, capabilities, trail teaser and contact.
+- **Work** — filterable six-project case-study index plus the grouped public trail archive.
+- **Work case studies** — clear ownership, role, context, technologies, honest status and real media.
+- **Machine** — dedicated page for the opt-in Linux machine.
+- **About** — what the owner can bring to a next project, practical capabilities with evidence links, stack, principles, talks and contact.
+- **Journal** — deferred; return only when genuine articles exist.
 
-This is provisional. Refine it as content and visual direction become clearer. Avoid adding sections just to fill a menu.
+Avoid adding sections just to fill a menu.
 
 ## Technical foundation
 
@@ -106,95 +109,80 @@ This is provisional. Refine it as content and visual direction become clearer. A
 6. Prefer small, reviewable commits with descriptive messages.
 7. Do not merge this redesign branch into `master` unless explicitly asked.
 
-## Implemented in v1 (experimental — open to revision)
+## Implemented in v2 (experimental — open to revision)
 
-The branch `redesign/astro-svelte` now holds the first complete experimental version of the site. Everything below is **implemented but not permanently locked**; the owner has not yet signed off on it as final.
+The branch `redesign/astro-svelte` now holds the second experimental version, **Throughline**, which supersedes v1 "Ink & Signal" (committed as `cbeeea8`). Everything below is implemented but not permanently locked.
 
-### Art direction — "Ink & Signal"
+### Art direction — "Throughline"
 
-- Dark ink ground (`#090a0c`), warm paper type (`#efe9dc`), vermilion signal accent (`#ff5a2a`), with editorial serif display type, monospace instrument labels, hairline rules, corner ticks and a subtle grain overlay.
-- Specimen-plate / field-instrument visual language: figure labels (`Fig. 01`, `Plate 02`), numbered index rows, explicit "diagram, not data" captions where appropriate.
-- Self-hosted fonts via Fontsource: **Bodoni Moda Variable** (display), **Space Grotesk Variable** (UI/body), **IBM Plex Mono** (labels), **Newsreader Variable** (journal post reading only).
-- No portrait photography; identity is carried by type, the brand mark (`NodeMark.astro`) and the index organism.
-- Tokens, prose, plates, world palettes, no-JS affordances and reduced-motion rules live in `src/styles/global.css`.
+- Dark carbon ground (`#070908`), warm off-white type (`#f1f3e9`), electric-lime primary accent (`#d8ff3e`), with per-era accents (tangerine, gold, violet/spring, cyan, lime) used in the hero and trail.
+- Interactive digital-product / experimental environment language rather than a specimen cabinet or editorial publication. Avoid generic gradients, glassmorphism, fake OS desktops, endless terminal decoration, dashboards of cards and purposeless animation.
+- Self-hosted fonts via Fontsource: **Bricolage Grotesque Variable** (display), **Instrument Sans Variable** (body/UI), **JetBrains Mono Variable** (labels/code).
+- No portrait photography; identity is carried by type, the `BrandMark.astro` mark and the hero flow.
+- Tokens, prose, utilities, reveal and reduced-motion rules live in `src/styles/global.css`.
 
 ### Pages and routes
 
-- `/` — hero with the index organism, positioning, work rows with hover/focus preview plate, journal cards.
-- `/work/` — world-banded case-study index (glyph, kind, honest status, stack, summary).
-- `/work/[slug]/` — full world-paletted case study: hero, interactive/illustrative specimen plate, sticky facts, Markdown prose, next-project band.
-- `/journal/` — Markdown journal index; placeholder entries visibly tagged "Sample entry".
-- `/journal/[slug]/` — long-form reading page with TOC rail, reading time, citation-style metadata, prev/next.
-- `/about/` — identity card, working principles, current bench, contact.
-- `/404.html`, `/rss.xml`.
+- `/` — Throughline hero, four selected case studies, capabilities, the live Linux machine section, trail CTA, contact footer.
+- `/work/` — JS-enhanced capability filter over six case studies, plus the grouped 39-item public trail archive.
+- `/work/[slug]/` — case study hero, real cover media, sticky facts, Markdown prose, next-project band.
+- `/machine/` — dedicated page for the live Linux machine.
+- `/about/` — practical capabilities with evidence links ("What can I bring to your next software project?"), stack, four principles, talks, contact.
+- `/404.html`.
+- Journal, RSS and placeholder entries were removed: there was no real writing behind them.
 
-### Signature experience
+### Signature experiences
 
-- `OrganismCanvas.svelte` — a 302-node deterministic "index organism" (loosely inspired by the *C. elegans* connectome) on the home hero. Canvas 2D with pointer proximity stimulation, click bursts, pause/play, off-screen and tab-hidden pausing, DPR capped at 2, static start under `prefers-reduced-motion`, and a build-time SVG fallback that renders without JavaScript.
+- `Throughline.svelte` + `src/lib/throughline.ts` — home hero canvas of flowing strands across five GitHub-evidenced eras (2013–14, 2015–17, 2018–20, 2023–24, 2026). Era tabs tween palette/flow parameters; pointer proximity bends the field; pause/play; pauses off-screen and when hidden; DPR capped at 2; static start under reduced-motion; build-time SVG fallback. Not based on connected nodes and not tied to one project.
+- `LinuxMachine.svelte` — opt-in **genuine** x86 Linux guest (Buildroot, kernel 2.6.34.14) via v86 (WebAssembly, BSD-2-Clause). Headless serial-console mode (no VGA output shown); stamped ~8.15 MB runtime under `public/machine/` loaded only after the visitor presses Boot; 32 MB guest RAM; no network adapter; own accessible `<input>` sends commands via `serial0_send`; serial text filtered of ANSI/control codes into a styled `<pre>`; command history and guide chips; Restart/Stop; 30 s boot timeout; static transcript fallback. Known compromises: serial console only, x86 emulation can be slow on phones, needs a keyboard for input, headless Chrome verified only.
 
 ### Supporting interactions
 
-- `CommandIndex.svelte` — global ⌘/Ctrl+K command palette searching pages, work and journal from build-time data (`getSearchItems()`); synonyms via `keywords` in work frontmatter; keyboard navigation; no AI chatbot.
-- `HanjiDemo.svelte` — editable Markdown split-view sketch on the HANJI page (escaped output, edit/split/read modes); explicitly not the real app.
-- `PalmToy.svelte` — mini arcade toy (pointer/arrow keys, click/Space to fire, hit counter).
-- `WormPet.svelte` — touch-habituation virtual pet with feeding and energy/arousal meters; a simulation, not the Omarchy plugin.
-- `TelosPlate.astro` — static illustrative SVG schematic, explicitly labelled not measured data.
-- `WorkIndex.svelte` — cursor-following preview plate on home work rows (rows are plain links without JS).
-- `LocalTime.svelte` — Panamá local time in the footer.
+- `CommandIndex.svelte` — global ⌘/Ctrl+K palette searching pages, case studies, eras and all 39 trail entries from build-time data; keyboard navigation; no AI chatbot.
+- `ProjectVideo.svelte` — real Palm Blasters gameplay capture (webm/mp4 + poster) with muted loop only when motion is allowed and a pause/play toggle; native controls and no autoplay under reduced motion.
+- `WorkCard.astro` — real image/video covers or explicit typographic covers when no authentic visual exists.
+- `/work/` capability filter — inline progressive-enhancement script with `aria-pressed` and polite count; hidden without JS.
+- `LocalTime.svelte` — Panamá local time in footer/About with static fallback.
 - Mobile navigation is a native `<details>`/`<summary>` drawer so it works without JS.
 
-### Project worlds
+### Content and evidence
 
-Each project owns a palette and a plate, scoped through `data-world` / `world-*` classes:
+- Six real case studies in `src/content/work/`: HANJI, C. Elegans Pet, Palm Blasters, Rust Web Browser, Telos Genomics, Celeste for Omalauncher. All facts come from public repos, release pages, live sites and real media; HANJI's 2026 rewrite is 368 commits on the legacy MDWriter codebase, release `26.12.2`; C. Elegans Pet uses the real `preview.png` and open-source plugin framing; Palm Blasters uses the real GIF re-encoded; Rust Web Browser and Celeste use typographic covers rather than fabricated screenshots.
+- `src/data/journey.ts` — five journey eras and 39 grouped public trail entries compiled from GitHub repository metadata (as of December 2026). Telos Genomics is explicitly noted as research outside the public GitHub trail.
+- Real media in `public/media/`; social card `public/og.png` (1200×630) with reproducible v2 source `design/og-card.html`; favicon `public/favicon.svg`.
+- Schema lives in `src/content.config.ts`; authoring fields are documented in `README.md`.
 
-| World | Ground | Plate |
-| --- | --- | --- |
-| HANJI | washi light paper | `HanjiDemo.svelte` |
-| Telos Genomics | deep teal | `TelosPlate.astro` |
-| Palm Blasters | navy / neon purple | `PalmToy.svelte` |
-| C. Elegans Pet | dark green | `WormPet.svelte` |
-
-Each world defines `--world-on-accent`; HANJI's accent/muted were darkened for AA text contrast on light paper.
-
-### Content status
-
-- Work collection (`src/content/work/`) — four real case notes built from verified public project facts: HANJI, Telos Genomics, Palm Blasters, C. Elegans Pet.
-- Journal collection (`src/content/journal/`) — four **editorial placeholder** entries (`placeholder: true`), clearly labelled in the UI, written to demonstrate structure and voice. They are not final personal essays and should be replaced.
-- Journal and work schemas live in `src/content.config.ts`; see `README.md` for authoring fields.
-- Social card `public/og.png` (1200×630) with reproducible source at `design/og-card.html`; favicon `public/favicon.svg`.
-
-### Deliberately not in v1
+### Deliberately not in v2
 
 - No AI chatbot or AI site assistant.
-- No terminal / WASM emulator.
 - No WebGL or 3D scene (canvas 2D + SVG only).
+- No journal/RSS until real writing exists.
 - No analytics, CMS, comments, newsletter, search backend, or deployment workflow.
 - No merge into `master`, publish, or production cutover.
 
 ## Open questions and future ideas (not approved)
 
-- Is **Ink & Signal** the direction to commit to and refine, or should an alternative art direction be explored next?
-- Should the world-per-project palette system stay, and should `accent` in work frontmatter be removed in favour of CSS tokens only?
-- Replace all four placeholder journal entries with real writing; decide whether to keep sample entries as a documented demo or remove them before publishing.
-- Consider a curated-content AI assistant only if it answers strictly from verified site content and adds real value; do not add a generic chatbot.
-- Consider a sandboxed, resource-limited terminal/WASM experience as an optional enhancement with graceful fallback; not approved.
-- Possible WebGL/generative evolution of the index organism; current canvas 2D version should stay performant and accessible first.
-- Add sitemap, robots, JSON-LD, Open Graph per-project images, and CI (build + link/a11y checks).
-- Add an npm script for regenerating `public/og.png` and consider generating per-project OG cards.
+- Is **Throughline** the direction to commit to and refine? Does the live Linux machine earn its place, or should it be simplified/framed differently?
+- Replace or expand the public trail when repositories change; decide whether more case studies (e.g. HANJI legacy MDWriter history) deserve dedicated treatment.
+- A journal can return only when genuine articles exist.
+- Consider a curated-content AI assistant only if it answers strictly from verified site content and adds real value; not approved.
+- Consider WebGL/generative evolution of Throughline; current canvas 2D implementation should stay performant and accessible first.
+- Add sitemap, robots, JSON-LD, per-project OG images, an npm script for OG generation, and CI (build + link/a11y checks).
+- Verify the machine on real mobile devices and in Firefox/Safari; decide whether a VGA view or curated guest image is worthwhile.
 - Deployment workflow and production cutover remain undecided.
 
 ## Current phase
 
-**Phase 1 — first experimental version built (awaiting owner review).**
+**Phase 2 — v2 "Throughline" built and verified in headless Chrome (awaiting owner review).**
 
 Done:
-- Astro + Svelte 5 foundation, static output, content collections, RSS.
-- Full visual direction, all core routes, real work case studies, placeholder journal.
-- Signature organism canvas, command palette, project plates, per-world palettes.
-- Accessibility, reduced-motion, no-JS fallbacks, mobile header/menu fixes.
-- Production build and headless-browser verification (details in `README.md`).
+- Replaced v1 art direction, hero and project plates with Throughline, real media, six case studies and the public trail.
+- Removed journal/RSS/placeholder content and fabricated-feeling demos.
+- Implemented and verified the opt-in v86 Linux machine, Work filter, command palette, reduced-motion and no-JS fallbacks.
+- Production build (11 pages), route sweep at desktop/mobile, axe-core 0 violations across all routes at 1280 and 390 px, keyboard/link checks and README/AGENTS documentation.
+- v2 committed on `redesign/astro-svelte`.
 
 Next:
-- Owner review of art direction, copy and interaction choices.
-- Replace placeholder journal content with real entries.
-- Decide on open questions above; then deployment/cutover planning when explicitly asked.
+- Owner review of direction, copy and interaction choices.
+- Real-device/Safari/Firefox pass when possible; decide on open questions above.
+- Deployment/cutover planning only when explicitly asked.

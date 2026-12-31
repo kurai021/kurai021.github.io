@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { readingTime } from './format';
+import { eras, trail } from '../data/journey';
 import type { SearchItem, WorkCard } from './site';
 
 export async function getWorkEntries() {
@@ -16,72 +16,85 @@ export async function getWorkCards(): Promise<WorkCard[]> {
     summary: entry.data.summary,
     order: entry.data.order,
     kind: entry.data.kind,
+    role: entry.data.role,
     status: entry.data.status,
+    years: entry.data.years,
     stack: entry.data.stack,
+    capabilities: entry.data.capabilities,
     keywords: entry.data.keywords,
-    world: entry.data.world,
     accent: entry.data.accent,
+    cover: entry.data.cover,
     href: `/work/${entry.id}/`,
   }));
 }
 
-export async function getJournalEntries() {
-  const entries = await getCollection('journal', ({ data }) => !data.draft);
-  return entries.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-}
-
-export interface JournalCard {
-  id: string;
-  title: string;
-  description: string;
-  pubDate: Date;
-  tags: string[];
-  placeholder: boolean;
-  readingMinutes: number;
-  href: string;
-}
-
-export async function getJournalCards(): Promise<JournalCard[]> {
-  const entries = await getJournalEntries();
-  return entries.map((entry) => ({
-    id: entry.id,
-    title: entry.data.title,
-    description: entry.data.description,
-    pubDate: entry.data.pubDate,
-    tags: entry.data.tags,
-    placeholder: entry.data.placeholder,
-    readingMinutes: readingTime(entry.body),
-    href: `/journal/${entry.id}/`,
-  }));
-}
-
 export async function getSearchItems(): Promise<SearchItem[]> {
-  const [work, journal] = await Promise.all([getWorkCards(), getJournalCards()]);
+  const work = await getWorkCards();
 
   const pages: SearchItem[] = [
-    { title: 'Home', subtitle: 'Ideas, made to run.', href: '/', group: 'Pages' },
-    { title: 'Work', subtitle: 'Products, research and experiments.', href: '/work/', group: 'Pages' },
-    { title: 'Journal', subtitle: 'Field notes on software and making things.', href: '/journal/', group: 'Pages' },
-    { title: 'About', subtitle: 'Background, approach and contact.', href: '/about/', group: 'Pages' },
+    {
+      title: 'Home',
+      subtitle: 'The throughline, selected evidence and the live machine.',
+      href: '/',
+      group: 'Pages',
+      keywords: 'start journey index',
+    },
+    {
+      title: 'Work',
+      subtitle: 'Case studies and the public trail back to 2013.',
+      href: '/work/',
+      group: 'Pages',
+      keywords: 'projects evidence archive',
+    },
+    {
+      title: 'Machine',
+      subtitle: 'Boot a real Linux machine in your browser.',
+      href: '/machine/',
+      group: 'Pages',
+      keywords: 'linux v86 wasm emulator terminal console experiment',
+    },
+    {
+      title: 'About',
+      subtitle: 'Capabilities, stack, approach and contact.',
+      href: '/about/',
+      group: 'Pages',
+      keywords: 'hire contact cv resume skills',
+    },
   ];
 
-  return [
-    ...pages,
-    ...work.map<SearchItem>((item) => ({
-      title: item.title,
-      subtitle: item.tagline,
-      href: item.href,
-      group: 'Work',
-      meta: item.kind,
-      keywords: [item.slug.replace(/-/g, ' '), item.stack.join(' '), item.keywords.join(' ')].join(' '),
+  const caseStudies: SearchItem[] = work.map((item) => ({
+    title: item.title,
+    subtitle: item.tagline,
+    href: item.href,
+    group: 'Case studies',
+    meta: item.kind,
+    keywords: [
+      item.slug.replace(/-/g, ' '),
+      item.stack.join(' '),
+      item.capabilities.join(' '),
+      item.keywords.join(' '),
+    ].join(' '),
+  }));
+
+  const eraItems: SearchItem[] = eras.map((era) => ({
+    title: `${era.years} — ${era.label}`,
+    subtitle: era.summary,
+    href: '/#throughline',
+    group: 'Trail',
+    meta: 'Chapter',
+    keywords: era.highlights.map((h) => h.name).join(' '),
+  }));
+
+  const trailItems: SearchItem[] = trail.flatMap((group) =>
+    group.items.map((item) => ({
+      title: item.name,
+      subtitle: item.note,
+      href: '/work/#trail',
+      group: 'Trail' as const,
+      meta: item.year,
+      keywords: `trail ${group.eraId} ${item.name.replace(/[-_]/g, ' ')}`,
     })),
-    ...journal.map<SearchItem>((item) => ({
-      title: item.title,
-      subtitle: item.description,
-      href: item.href,
-      group: 'Journal',
-      meta: item.placeholder ? 'Sample entry' : `${item.readingMinutes} min read`,
-      keywords: item.tags.join(' '),
-    })),
-  ];
+  );
+
+  return [...pages, ...caseStudies, ...eraItems, ...trailItems];
 }

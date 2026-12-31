@@ -2,28 +2,34 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-const journal = defineCollection({
-  loader: glob({
-    base: './src/content/journal',
-    pattern: '**/*.md',
-  }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    pubDate: z.coerce.date(),
-    updatedDate: z.coerce.date().optional(),
-    draft: z.boolean().default(false),
-    /** Sample entries written to demonstrate the journal format. Clearly labelled in the UI. */
-    placeholder: z.boolean().default(false),
-    tags: z.array(z.string()).default([]),
-  }),
-});
-
 const linkSchema = z.object({
   label: z.string(),
   href: z.string(),
   primary: z.boolean().default(false),
 });
+
+const coverSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('image'),
+    src: z.string(),
+    alt: z.string(),
+    fit: z.enum(['wide', 'contain']).default('wide'),
+    tone: z.enum(['neutral', 'warm', 'dark']).default('neutral'),
+  }),
+  z.object({
+    type: z.literal('video'),
+    src: z.string(),
+    srcMp4: z.string().optional(),
+    poster: z.string(),
+    alt: z.string(),
+  }),
+  z.object({
+    type: z.literal('type'),
+    eyebrow: z.string(),
+    lines: z.array(z.string()),
+    footnote: z.string().optional(),
+  }),
+]);
 
 const work = defineCollection({
   loader: glob({
@@ -37,16 +43,18 @@ const work = defineCollection({
     order: z.number(),
     kind: z.string(),
     role: z.string(),
-    context: z.string(),
     status: z.string(),
+    years: z.string(),
     stack: z.array(z.string()).default([]),
-    /** Extra search terms for the command index (synonyms, topics, tools). */
+    capabilities: z.array(
+      z.enum(['product', 'interaction', 'desktop', 'systems', 'data']),
+    ),
     keywords: z.array(z.string()).default([]),
     links: z.array(linkSchema).default([]),
-    world: z.enum(['hanji', 'telos', 'palm', 'worm']),
     accent: z.string(),
+    cover: coverSchema,
     draft: z.boolean().default(false),
   }),
 });
 
-export const collections = { journal, work };
+export const collections = { work };

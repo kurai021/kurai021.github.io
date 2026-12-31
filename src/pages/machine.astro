@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LinuxMachine from '../components/LinuxMachine.svelte';
+---
+
+<BaseLayout
+  title="Machine — Richard Armuelles"
+  description="Boot a real Buildroot Linux virtual machine locally in your browser. An optional v86 x86 emulator with a serial console, no network and nothing loaded until you press Boot."
+>
+  <main id="main">
+    <header class="page-head">
+      <div class="container page-head__inner">
+        <p class="eyebrow">
+          <span class="eyebrow__mark" aria-hidden="true"></span>
+          Machine · v86 + Buildroot Linux
+        </p>
+        <div class="page-head__grid">
+          <h1 class="page-head__title">A real Linux machine, in your browser.</h1>
+          <div class="page-head__lede">
+            <p>
+              Not a fake shell and not a remote server. An x86 emulator runs entirely in this tab
+              and boots a small Linux system over a serial console. It is opt-in: about 8 MB is
+              fetched only when you press Boot, and the guest has no network adapter.
+            </p>
+            <a class="link-arrow" href="/#machine">
+              See it in context on the home page <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="section machine-page" aria-label="Live Linux machine">
+      <div class="container">
+        <LinuxMachine client:visible />
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .machine-page {
+    padding-top: 0;
+  }
+</style>

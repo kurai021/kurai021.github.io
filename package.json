@@ -13,12 +13,10 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.20",
     "@astrojs/svelte": "^9.1.7",
-    "@fontsource-variable/bodoni-moda": "^6.0.1",
-    "@fontsource-variable/newsreader": "^6.0.3",
-    "@fontsource-variable/space-grotesk": "^6.0.2",
-    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
+    "@fontsource-variable/instrument-sans": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.2",
     "astro": "^7.5.4",
     "svelte": "^5.0.0"
   },

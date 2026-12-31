@@ -1,10 +1,8 @@
 ---
 import '../styles/global.css';
-import '@fontsource-variable/bodoni-moda/wght.css';
-import '@fontsource-variable/bodoni-moda/wght-italic.css';
-import '@fontsource-variable/space-grotesk/wght.css';
-import '@fontsource/ibm-plex-mono/latin-400.css';
-import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '@fontsource-variable/instrument-sans/index.css';
+import '@fontsource-variable/jetbrains-mono/index.css';
 
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -42,10 +40,9 @@ const searchItems = await getSearchItems();
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={site.name} />
-    <meta name="theme-color" content="#090a0c" />
+    <meta name="theme-color" content="#070908" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" type="application/rss+xml" title="Richard Armuelles — Journal" href="/rss.xml" />
     {noindex && <meta name="robots" content="noindex" />}
 
     <meta property="og:type" content={type} />
@@ -60,10 +57,6 @@ const searchItems = await getSearchItems();
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-
-    <script is:inline>
-      document.documentElement.classList.add('js');
-    </script>
   </head>
   <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -76,10 +69,8 @@ const searchItems = await getSearchItems();
         const els = document.querySelectorAll('[data-reveal]');
         if (!els.length) return;
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduce || !('IntersectionObserver' in window)) {
-          els.forEach((el) => el.classList.add('is-in'));
-          return;
-        }
+        if (reduce || !('IntersectionObserver' in window)) return;
+        document.documentElement.classList.add('js-reveal');
         const io = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
@@ -89,7 +80,7 @@ const searchItems = await getSearchItems();
               }
             }
           },
-          { rootMargin: '0px 0px -7% 0px', threshold: 0.06 },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.05 },
         );
         els.forEach((el) => io.observe(el));
       })();

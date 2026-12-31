@@ -22,7 +22,10 @@
   const results = $derived.by<Scored[]>(() => {
     const q = query.trim().toLowerCase();
     if (!q) {
-      return items.map((item, order) => ({ item, score: 0, order }));
+      return items
+        .filter((item) => item.group !== 'Trail' || item.meta === 'Chapter')
+        .slice(0, 15)
+        .map((item, order) => ({ item, score: 0, order }));
     }
     const tokens = q.split(/\s+/).filter(Boolean);
     return items
@@ -46,7 +49,8 @@
         return { item, score, order };
       })
       .filter((entry) => entry.score > 0)
-      .sort((a, b) => b.score - a.score || a.order - b.order);
+      .sort((a, b) => b.score - a.score || a.order - b.order)
+      .slice(0, 40);
   });
 
   function openDialog() {
@@ -85,7 +89,7 @@
     if (!results.length) return;
     active = (active + delta + results.length) % results.length;
     requestAnimationFrame(() => {
-      const el = resultsEl?.querySelector<HTMLElement>(`#index-result-${active}`);
+      const el = resultsEl?.querySelector<HTMLElement>(`#search-result-${active}`);
       el?.scrollIntoView({ block: 'nearest' });
     });
   }
@@ -115,7 +119,6 @@
   }
 
   function onDialogClick(event: MouseEvent) {
-    // Clicks on the backdrop target the dialog element itself.
     if (event.target === dialogEl) closeDialog();
   }
 
@@ -141,42 +144,45 @@
 
 <button
   type="button"
-  class="index-trigger"
+  class="search-trigger"
   aria-haspopup="dialog"
-  aria-label="Open the index to search pages, work and journal"
   onclick={openDialog}
 >
-  <svg class="index-trigger__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-    <circle cx="7" cy="7" r="4.25" stroke="currentColor" stroke-width="1.3"></circle>
-    <path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.3"></path>
+  <svg class="search-trigger__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <circle cx="7" cy="7" r="4.25" stroke="currentColor" stroke-width="1.4"></circle>
+    <path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
   </svg>
-  <span class="index-trigger__label">Index</span>
-  <span class="index-trigger__kbd" aria-hidden="true">{shortcut}</span>
+  <span class="search-trigger__label">Search</span>
+  <span class="visually-hidden"> pages, case studies and the trail</span>
+  <span class="search-trigger__kbd" aria-hidden="true">{shortcut}</span>
 </button>
 
 <dialog
   bind:this={dialogEl}
-  class="index-dialog"
-  aria-labelledby="index-title"
+  class="search-dialog"
+  aria-labelledby="search-title"
   onclose={() => {
     open = false;
   }}
   onclick={onDialogClick}
 >
-  <div class="index-panel">
-    <h2 id="index-title" class="visually-hidden">Index search</h2>
-    <div class="index-input-row">
-      <span class="index-prompt" aria-hidden="true">›</span>
+  <div class="search-panel">
+    <h2 id="search-title" class="visually-hidden">Site search</h2>
+    <div class="search-input-row">
+      <svg class="search-input-row__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="7" cy="7" r="4.25" stroke="currentColor" stroke-width="1.4"></circle>
+        <path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+      </svg>
       <input
         bind:this={inputEl}
-        class="index-input"
+        class="search-input"
         type="text"
         role="combobox"
         aria-expanded="true"
-        aria-controls="index-results"
+        aria-controls="search-results"
         aria-autocomplete="list"
-        aria-activedescendant={results.length ? `index-result-${active}` : undefined}
-        placeholder="Search pages, work and journal…"
+        aria-activedescendant={results.length ? `search-result-${active}` : undefined}
+        placeholder="Search case studies, chapters, the trail…"
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
@@ -184,356 +190,352 @@
         oninput={onInput}
         onkeydown={onKeydown}
       />
-      <button type="button" class="index-esc" onclick={closeDialog} aria-label="Close index">
+      <button type="button" class="search-esc" onclick={closeDialog} aria-label="Close search">
         esc
       </button>
     </div>
 
-    <div class="index-results-wrap">
-      {#if results.length}
-        <ul class="index-results" id="index-results" role="listbox" aria-label="Results" bind:this={resultsEl}>
-          {#each results as entry, i (entry.item.href)}
-            {#if i === 0 || results[i - 1].item.group !== entry.item.group}
-              <li class="index-group" role="presentation">{entry.item.group}</li>
-            {/if}
-            <li
-              id={`index-result-${i}`}
-              class="index-result"
-              class:is-active={i === active}
-              role="option"
-              aria-selected={i === active}
-              onclick={() => go(entry.item)}
-              onmousemove={() => {
-                if (active !== i) active = i;
-              }}
-            >
-              <span class="index-result__mark" aria-hidden="true">→</span>
-              <span class="index-result__body">
-                <span class="index-result__title">{entry.item.title}</span>
-                <span class="index-result__subtitle">{entry.item.subtitle}</span>
+    {#if results.length}
+      <ul bind:this={resultsEl} id="search-results" class="search-results" role="listbox" aria-label="Results">
+        {#each results as result, i}
+          <li
+            id={`search-result-${i}`}
+            class="search-result"
+            class:is-active={i === active}
+            role="option"
+            aria-selected={i === active}
+            onmouseenter={() => (active = i)}
+          >
+            <button type="button" class="search-result__btn" onclick={() => go(result.item)}>
+              <span class="search-result__main">
+                <span class="search-result__title">{result.item.title}</span>
+                <span class="search-result__subtitle">{result.item.subtitle}</span>
               </span>
-              {#if entry.item.meta}
-                <span class="index-result__meta">{entry.item.meta}</span>
-              {/if}
-            </li>
-          {/each}
-        </ul>
-      {:else}
-        <div class="index-empty" role="status">
-          <p class="index-empty__title">No matches in the index.</p>
-          <p class="index-empty__hint">Try “HANJI”, “genome”, “journal” or “about”.</p>
-        </div>
-      {/if}
-    </div>
+              <span class="search-result__meta">
+                <span class="search-result__group">{result.item.meta ?? result.item.group}</span>
+                <span class="search-result__arrow" aria-hidden="true">↗</span>
+              </span>
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {:else}
+      <div class="search-empty">
+        <p>No matches for “{query}”.</p>
+        <p class="search-empty__hint">Try a project (HANJI, Palm Blasters), a tool (Tauri, QML, Rust) or an era (Firefox OS, Arduino).</p>
+      </div>
+    {/if}
 
-    <div class="index-foot" aria-hidden="true">
-      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
-      <span><kbd>↵</kbd> open</span>
-      <span><kbd>esc</kbd> close</span>
-      <span class="index-foot__note">Compiled at build time · no tracking</span>
+    <div class="search-foot" aria-hidden="true">
+      <span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span>
+      <span><span class="kbd">↵</span> open</span>
+      <span><span class="kbd">esc</span> close</span>
+      {#if !query.trim()}
+        <span class="search-foot__note">Type to search the whole trail</span>
+      {/if}
     </div>
   </div>
 </dialog>
 
 <style>
-  .index-trigger {
+  .search-trigger {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    height: 2.2rem;
-    padding: 0 0.6rem;
+    height: 2.35rem;
+    padding: 0 0.5rem 0 0.7rem;
     border: 1px solid var(--line);
-    background: transparent;
-    color: var(--paper-2);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-2);
     font-family: var(--font-mono);
-    font-size: 0.688rem;
-    letter-spacing: 0.12em;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
+    cursor: pointer;
     transition:
-      border-color 0.25s ease,
-      color 0.25s ease,
-      background 0.25s ease;
+      color 0.2s ease,
+      border-color 0.2s ease,
+      background 0.2s ease;
   }
 
-  .index-trigger:hover {
+  .search-trigger:hover {
+    color: var(--text);
     border-color: var(--line-strong);
-    color: var(--paper);
-    background: rgba(239, 233, 220, 0.05);
+    background: rgba(255, 255, 255, 0.06);
   }
 
-  .index-trigger__icon {
-    width: 13px;
-    height: 13px;
+  .search-trigger__icon {
+    width: 14px;
+    height: 14px;
     flex: none;
   }
 
-  .index-trigger__kbd {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.14rem 0.35rem;
+  .search-trigger__kbd {
+    padding: 0.1rem 0.36rem;
     border: 1px solid var(--line);
+    border-radius: 5px;
     font-size: 0.6rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .search-dialog {
+    position: fixed;
+    top: 9vh;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(680px, calc(100vw - 1.5rem));
+    max-width: none;
+    max-height: 82vh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    overflow: visible;
+  }
+
+  .search-dialog::backdrop {
+    background: rgba(3, 5, 4, 0.78);
+    backdrop-filter: blur(8px);
+  }
+
+  .search-dialog[open] {
+    animation: search-in 0.24s var(--ease) both;
+  }
+
+  @keyframes search-in {
+    from {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-10px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+  }
+
+  .search-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: 82vh;
+    border: 1px solid var(--line-strong);
+    border-radius: 20px;
+    background: linear-gradient(180deg, var(--surface-2), var(--surface));
+    box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.85);
+    overflow: hidden;
+  }
+
+  .search-input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.95rem 1rem 0.95rem 1.15rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .search-input-row__icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: var(--accent);
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    height: 2.2rem;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    outline: none;
+  }
+
+  .search-input::placeholder {
+    color: var(--faint);
+  }
+
+  .search-input-row:focus-within {
+    box-shadow: inset 0 -1px 0 var(--accent);
+  }
+
+  .search-esc {
+    flex: none;
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .search-esc:hover {
+    color: var(--accent);
+    border-color: var(--line-strong);
+  }
+
+  .search-results {
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .search-result {
+    border-radius: 12px;
+  }
+
+  .search-result.is-active {
+    background: rgba(255, 255, 255, 0.055);
+  }
+
+  .search-result__btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.7rem 0.8rem;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .search-result.is-active .search-result__btn {
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+
+  .search-result__main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    min-width: 0;
+  }
+
+  .search-result__title {
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text);
+  }
+
+  .search-result__subtitle {
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .search-result__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex: none;
+  }
+
+  .search-result__group {
+    padding: 0.18rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .search-result.is-active .search-result__group {
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  .search-result__arrow {
+    color: var(--faint);
+    font-size: 0.85rem;
+  }
+
+  .search-result.is-active .search-result__arrow {
+    color: var(--accent);
+  }
+
+  .search-empty {
+    padding: 2rem 1.3rem;
+  }
+
+  .search-empty p {
+    color: var(--text);
+    font-size: 0.98rem;
+  }
+
+  .search-empty__hint {
+    margin-top: 0.5rem;
+    color: var(--muted) !important;
+    font-size: 0.86rem !important;
+  }
+
+  .search-foot {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding: 0.7rem 1rem;
+    border-top: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.22);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
     letter-spacing: 0.06em;
     color: var(--muted);
   }
 
-  .index-dialog {
-    width: min(92vw, 44rem);
-    max-height: 74vh;
-    margin: 11vh auto auto;
-    padding: 0;
-    border: 1px solid var(--line-strong);
-    background: #0c0e11;
-    color: var(--paper);
-    box-shadow:
-      0 40px 100px rgba(0, 0, 0, 0.65),
-      0 0 0 1px rgba(0, 0, 0, 0.4);
-    overflow: hidden;
-  }
-
-  .index-dialog::backdrop {
-    background: rgba(4, 5, 6, 0.72);
-    backdrop-filter: blur(5px);
-  }
-
-  .index-panel {
-    display: flex;
-    flex-direction: column;
-    max-height: 74vh;
-  }
-
-  .index-input-row {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.95rem 1.1rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .index-prompt {
-    font-family: var(--font-mono);
-    font-size: 1.1rem;
-    color: var(--signal);
-    line-height: 1;
-    flex: none;
-  }
-
-  .index-input {
-    flex: 1;
-    min-width: 0;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    color: var(--paper);
-    font-family: var(--font-mono);
-    font-size: 0.95rem;
-    letter-spacing: 0.01em;
-    padding: 0.2rem 0;
-  }
-
-  .index-input::placeholder {
-    color: var(--faint);
-  }
-
-  .index-input-row:focus-within {
-    box-shadow: inset 0 -1px 0 var(--signal);
-  }
-
-  .index-esc {
-    flex: none;
-    border: 1px solid var(--line);
-    background: transparent;
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 0.25rem 0.5rem;
-  }
-
-  .index-esc:hover {
-    color: var(--paper);
-    border-color: var(--line-strong);
-  }
-
-  .index-results-wrap {
-    flex: 1;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 0.5rem 0.55rem 0.65rem;
-  }
-
-  .index-results {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .index-group {
-    padding: 0.8rem 0.65rem 0.35rem;
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--faint);
-  }
-
-  .index-result {
-    display: flex;
-    align-items: baseline;
-    gap: 0.8rem;
-    padding: 0.62rem 0.65rem;
-    border-left: 2px solid transparent;
-    cursor: pointer;
-    transition:
-      background 0.15s ease,
-      border-color 0.15s ease;
-  }
-
-  .index-result.is-active {
-    background: rgba(239, 233, 220, 0.065);
-    border-left-color: var(--signal);
-  }
-
-  .index-result__mark {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--faint);
-    flex: none;
-    width: 1rem;
-    transform: translateX(-2px);
-    opacity: 0;
-    transition:
-      opacity 0.15s ease,
-      transform 0.2s var(--ease);
-  }
-
-  .index-result.is-active .index-result__mark {
-    opacity: 1;
-    color: var(--signal);
-    transform: none;
-  }
-
-  .index-result__body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    min-width: 0;
-    flex: 1;
-  }
-
-  .index-result__title {
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: var(--paper);
-    line-height: 1.35;
-  }
-
-  .index-result__subtitle {
-    font-size: 0.78rem;
-    line-height: 1.45;
-    color: var(--muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .index-result__meta {
-    flex: none;
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--faint);
-    white-space: nowrap;
-  }
-
-  .index-empty {
-    padding: 2.4rem 1rem 2.6rem;
-    text-align: center;
-  }
-
-  .index-empty__title {
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    color: var(--paper);
-  }
-
-  .index-empty__hint {
-    margin-top: 0.4rem;
-    font-size: 0.82rem;
-    color: var(--muted);
-  }
-
-  .index-foot {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.65rem 1.1rem;
-    border-top: 1px solid var(--line);
-    background: #0a0c0f;
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--faint);
-    flex-wrap: wrap;
-  }
-
-  .index-foot kbd {
-    display: inline-block;
-    padding: 0.05rem 0.3rem;
-    margin-right: 0.15rem;
-    border: 1px solid var(--line);
-    font-family: inherit;
-    font-size: 0.58rem;
-    color: var(--muted);
-  }
-
-  .index-foot__note {
+  .search-foot__note {
     margin-left: auto;
     color: var(--faint);
   }
 
-  @media (min-width: 561px) {
-    .index-trigger {
-      height: 2.35rem;
-      padding: 0 0.75rem;
-      gap: 0.5rem;
-    }
-  }
-
-  @media (max-width: 720px) {
-    .index-trigger__kbd {
+  @media (max-width: 620px) {
+    .search-trigger__label {
       display: none;
     }
 
-    .index-result__meta {
+    .search-trigger {
+      padding: 0 0.55rem;
+    }
+
+    .search-trigger__kbd {
       display: none;
     }
 
-    .index-foot__note {
+    .search-dialog {
+      top: 4vh;
+      max-height: 90vh;
+    }
+
+    .search-panel {
+      max-height: 90vh;
+    }
+
+    .search-result__group {
       display: none;
     }
 
-    .index-dialog {
-      margin-top: 8vh;
-      max-height: 78vh;
-    }
-
-    .index-panel {
-      max-height: 78vh;
-    }
-  }
-
-  @media (max-width: 350px) {
-    .index-trigger__label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
+    .search-foot__note {
+      display: none;
     }
   }
 </style>

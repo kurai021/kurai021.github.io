@@ -1,11 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ProjectGlyph from '../../components/ProjectGlyph.astro';
-import HanjiDemo from '../../components/HanjiDemo.svelte';
-import PalmToy from '../../components/PalmToy.svelte';
-import WormPet from '../../components/WormPet.svelte';
-import TelosPlate from '../../components/plates/TelosPlate.astro';
+import ProjectVideo from '../../components/ProjectVideo.svelte';
 import { getWorkEntries } from '../../lib/content';
 import { pad } from '../../lib/format';
 
@@ -24,7 +20,6 @@ export async function getStaticPaths() {
           tagline: nextEntry.data.tagline,
           order: nextEntry.data.order,
           kind: nextEntry.data.kind,
-          world: nextEntry.data.world,
           accent: nextEntry.data.accent,
         },
       },
@@ -35,47 +30,11 @@ export async function getStaticPaths() {
 const { entry, next, total } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
-
-const plates = {
-  hanji: {
-    title: 'HANJI sketch',
-    plate: 'Plate 01',
-    caption:
-      'An editable sketch of the split view: type Markdown in the source pane and the reading pane follows. The desktop app goes further — file tree, Quick Open, export, and recovery.',
-    note: 'Web toy · not the app',
-  },
-  telos: {
-    title: 'Telos-S schematic',
-    plate: 'Plate 02',
-    caption:
-      'A schematic of the reading behind Telos-S: residues in structural context, critical zones weighted differently, and an exploratory signal handed to a person for review.',
-    note: 'Diagram · not data',
-  },
-  palm: {
-    title: 'Palm Blasters field toy',
-    plate: 'Plate 03',
-    caption:
-      'A miniature arcade toy that borrows the blue alien, the pixel hand, and the green line. Move with the pointer or arrow keys and fire with click, Space or Enter.',
-    note: 'Mouse & keyboard sketch',
-  },
-  worm: {
-    title: 'Connectome pet sketch',
-    plate: 'Plate 04',
-    caption:
-      'A simplified simulation sketch: touch habituates the alarm response, a food pellet restores energy, and every state label is derived from the model rather than scripted.',
-    note: 'Simplified simulation',
-  },
-} as const;
-
-const plate = plates[d.world];
+const media = d.cover;
 ---
 
-<BaseLayout
-  title={`${d.title} — Work — Richard Armuelles`}
-  description={d.summary}
-  type="article"
->
-  <main id="main" class:list={['project', `world-${d.world}`]} style={`--entry-accent: ${d.accent}`}>
+<BaseLayout title={`${d.title} — Work — Richard Armuelles`} description={d.summary} type="article">
+  <main id="main" class="project" style={`--project-accent: ${d.accent}`}>
     <header class="project-hero">
       <div class="container">
         <nav class="crumbs" aria-label="Breadcrumb">
@@ -87,11 +46,11 @@ const plate = plates[d.world];
         <div class="project-hero__grid">
           <div class="project-hero__copy">
             <p class="project-hero__kicker">
-              <span>{d.kind}</span>
+              <span class="project-hero__accent">{d.kind}</span>
               <span class="project-hero__dot" aria-hidden="true"></span>
-              <span>{d.status}</span>
+              <span>{d.years}</span>
             </p>
-            <h1 class="project-hero__title display">{d.title}</h1>
+            <h1 class="project-hero__title">{d.title}</h1>
             <p class="project-hero__tagline">{d.tagline}</p>
             <p class="project-hero__summary">{d.summary}</p>
 
@@ -99,74 +58,86 @@ const plate = plates[d.world];
               <div class="project-hero__actions">
                 {d.links.map((link) => (
                   <a
-                    class:list={['btn', { 'btn--solid': link.primary }]}
+                    class:list={['btn', { 'btn--primary': link.primary }]}
                     href={link.href}
                     target={link.href.startsWith('http') ? '_blank' : undefined}
                     rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                   >
                     {link.label}
-                    <span class="btn__arrow" aria-hidden="true">{link.href.startsWith('http') ? '↗' : '→'}</span>
+                    <span class="btn__arrow" aria-hidden="true">
+                      {link.href.startsWith('http') ? '↗' : '→'}
+                    </span>
                   </a>
                 ))}
               </div>
             )}
-
-            <ul class="project-hero__stack" aria-label="Built with">
-              {d.stack.map((tech) => (
-                <li>{tech}</li>
-              ))}
-            </ul>
           </div>
 
-          <div class="project-hero__art">
-            <ProjectGlyph world={d.world} />
-          </div>
+          <aside class="project-hero__facts" aria-label="At a glance">
+            <dl>
+              <div>
+                <dt>Status</dt>
+                <dd>{d.status}</dd>
+              </div>
+              <div>
+                <dt>Role</dt>
+                <dd>{d.role}</dd>
+              </div>
+              <div>
+                <dt>Built with</dt>
+                <dd>
+                  <ul class="project-hero__stack">
+                    {d.stack.map((tech) => (
+                      <li>{tech}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            </dl>
+          </aside>
         </div>
       </div>
     </header>
 
-    <section class="project-plate container" aria-labelledby="plate-title">
-      <div class="section-head">
-        <span class="eyebrow"><span class="eyebrow__num">{pad(d.order)}</span> Specimen</span>
-        <span class="section-head__rule"></span>
-        <span class="section-head__meta">Interactive plate</span>
-      </div>
-      <h2 id="plate-title" class="visually-hidden">{plate.title}</h2>
-
-      {d.world === 'telos' ? (
-        <TelosPlate />
-      ) : (
-        <figure class="plate plate--component">
-          <div class="plate__bar">
-            <span>{plate.plate} · <strong>{plate.title}</strong></span>
-            <span class="plate__bar-accent">Try it here</span>
-          </div>
-          <div class="plate__stage plate__stage--component">
-            {d.world === 'hanji' && <HanjiDemo client:visible />}
-            {d.world === 'palm' && <PalmToy client:visible />}
-            {d.world === 'worm' && <WormPet client:visible />}
-            <noscript>
-              <p class="plate__noscript">
-                This plate is an optional interactive sketch. With JavaScript off it stays still —
-                the case notes below cover the same ground.
-              </p>
-            </noscript>
-          </div>
-          <figcaption class="plate__caption">
-            <span>{plate.caption}</span>
-            <span class="plate__note">{plate.note}</span>
-          </figcaption>
+    <section class="project-cover container" aria-label={`${d.title} visual`}>
+      {media.type === 'video' && (
+        <div class="project-cover__frame project-cover__frame--video">
+          <ProjectVideo
+            client:visible
+            src={media.src}
+            srcMp4={media.srcMp4}
+            poster={media.poster}
+            alt={media.alt}
+          />
+        </div>
+      )}
+      {media.type === 'image' && (
+        <figure class:list={['project-cover__frame', 'project-cover__frame--image', `tone-${media.tone}`, `fit-${media.fit}`]}>
+          <img src={media.src} alt={media.alt} width="1280" height="800" fetchpriority="high" decoding="async" />
         </figure>
+      )}
+      {media.type === 'type' && (
+        <div class="project-cover__frame project-cover__frame--type">
+          <span class="project-cover__type-eyebrow">{media.eyebrow}</span>
+          <ul class="project-cover__type-lines">
+            {media.lines.map((line) => (
+              <li>{line}</li>
+            ))}
+          </ul>
+          {media.footnote && <p class="project-cover__type-foot">{media.footnote}</p>}
+        </div>
       )}
     </section>
 
     <section class="project-body container" aria-labelledby="notes-title">
       <div class="section-head">
-        <span class="eyebrow"><span class="eyebrow__num">{pad(d.order)}</span> Notes</span>
+        <span class="eyebrow"><span class="eyebrow__num">{pad(d.order)}</span> Case study</span>
         <span class="section-head__rule"></span>
-        <span class="section-head__meta">Case notes</span>
+        <a class="link-arrow section-head__link" href="/work/">
+          All work <span aria-hidden="true">→</span>
+        </a>
       </div>
-      <h2 id="notes-title" class="visually-hidden">Case notes</h2>
+      <h2 id="notes-title" class="visually-hidden">{d.title} case study</h2>
 
       <div class="project-body__grid">
         <aside class="facts" aria-label="Project facts">
@@ -176,12 +147,12 @@ const plate = plates[d.world];
               <dd>{d.kind}</dd>
             </div>
             <div>
-              <dt>Role</dt>
-              <dd>{d.role}</dd>
+              <dt>Years</dt>
+              <dd>{d.years}</dd>
             </div>
             <div>
-              <dt>Context</dt>
-              <dd>{d.context}</dd>
+              <dt>Role</dt>
+              <dd>{d.role}</dd>
             </div>
             <div>
               <dt>Status</dt>
@@ -199,7 +170,7 @@ const plate = plates[d.world];
             </div>
           </dl>
           <a class="link-arrow facts__back" href="/work/">
-            All work <span aria-hidden="true">←</span>
+            <span aria-hidden="true">←</span> Back to all work
           </a>
         </aside>
 
@@ -209,17 +180,13 @@ const plate = plates[d.world];
       </div>
     </section>
 
-    <nav
-      class:list={['project-next', `world-${next.world}`]}
-      style={`--entry-accent: ${next.accent}`}
-      aria-label="Next project"
-    >
-      <a class="project-next__link container" href={`/work/${next.slug}/`}>
+    <nav class="project-next" aria-label="Next project">
+      <a class="project-next__link container" href={`/work/${next.slug}/`} style={`--next-accent: ${next.accent}`}>
         <span class="project-next__meta">
-          <span class="eyebrow">Next project · {pad(next.order)}</span>
+          <span class="eyebrow">Next case study · {pad(next.order)}</span>
           <span class="project-next__kind">{next.kind}</span>
         </span>
-        <span class="project-next__title display">{next.title}</span>
+        <span class="project-next__title">{next.title}</span>
         <span class="project-next__tagline">{next.tagline}</span>
         <span class="project-next__arrow" aria-hidden="true">→</span>
       </a>
@@ -230,43 +197,41 @@ const plate = plates[d.world];
 <style>
   .project {
     background:
-      radial-gradient(60% 42% at 82% 0%, color-mix(in srgb, var(--world-accent) 13%, transparent), transparent 68%),
-      linear-gradient(180deg, var(--world-bg-2), var(--world-bg) 46%);
-    color: var(--world-ink);
-  }
-
-  /* ---------- Hero ---------- */
-  .project-hero {
-    padding-top: clamp(1.75rem, 4vw, 3rem);
-    padding-bottom: clamp(2.75rem, 6vw, 5rem);
+      radial-gradient(58% 36% at 84% 0%, color-mix(in srgb, var(--project-accent) 11%, transparent), transparent 70%),
+      var(--bg);
   }
 
   .crumbs {
     display: flex;
     align-items: center;
     gap: 0.6rem;
+    padding-top: clamp(1.5rem, 3.5vw, 2.5rem);
     font-family: var(--font-mono);
     font-size: 0.65rem;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
-    color: var(--world-muted);
+    color: var(--faint);
   }
 
   .crumbs a {
-    color: var(--world-ink);
+    color: var(--text-2);
     text-decoration: none;
     transition: color 0.2s ease;
   }
 
   .crumbs a:hover {
-    color: var(--world-accent);
+    color: var(--project-accent);
+  }
+
+  .project-hero {
+    padding-bottom: clamp(1.75rem, 4vw, 3rem);
   }
 
   .project-hero__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-    gap: clamp(2rem, 5.5vw, 5.5rem);
-    align-items: center;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    gap: clamp(1.75rem, 5vw, 5rem);
+    align-items: end;
     margin-top: clamp(1.75rem, 4vw, 3.25rem);
   }
 
@@ -274,146 +239,209 @@ const plate = plates[d.world];
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.55rem;
     font-family: var(--font-mono);
-    font-size: 0.65rem;
-    letter-spacing: 0.14em;
+    font-size: 0.66rem;
+    letter-spacing: 0.13em;
     line-height: 1.6;
     text-transform: uppercase;
-    color: var(--world-muted);
+    color: var(--muted);
+  }
+
+  .project-hero__accent {
+    color: var(--project-accent);
   }
 
   .project-hero__dot {
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: var(--world-accent);
-    flex: none;
+    background: var(--faint);
   }
 
   .project-hero__title {
-    margin-top: clamp(0.85rem, 1.8vw, 1.35rem);
-    font-size: clamp(3.1rem, 1.5rem + 6.6vw, 7.8rem);
-    line-height: 0.86;
-    letter-spacing: -0.032em;
-    color: var(--world-ink);
-    text-wrap: balance;
+    margin-top: clamp(0.85rem, 1.8vw, 1.4rem);
+    font-size: clamp(3.1rem, 1.4rem + 6.6vw, 7.4rem);
+    font-weight: 660;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
   }
 
   .project-hero__tagline {
-    margin-top: clamp(1.1rem, 2.2vw, 1.65rem);
-    max-width: 26ch;
+    margin-top: clamp(1.1rem, 2.2vw, 1.6rem);
+    max-width: 30ch;
     font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 2rem);
+    font-weight: 480;
     font-style: italic;
-    font-weight: 400;
-    font-size: clamp(1.35rem, 1.1rem + 1.05vw, 2.05rem);
     line-height: 1.22;
-    letter-spacing: -0.012em;
-    color: var(--world-ink);
+    letter-spacing: -0.015em;
+    color: var(--text);
   }
 
   .project-hero__summary {
-    margin-top: 1.05rem;
-    max-width: 48ch;
-    font-size: clamp(0.95rem, 0.92rem + 0.2vw, 1.06rem);
+    margin-top: 1rem;
+    max-width: 56ch;
+    color: var(--text-2);
+    font-size: clamp(0.96rem, 0.93rem + 0.18vw, 1.06rem);
     line-height: 1.7;
-    color: var(--world-muted);
   }
 
   .project-hero__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
-    margin-top: clamp(1.5rem, 2.6vw, 2.1rem);
+    margin-top: clamp(1.4rem, 2.6vw, 2rem);
+  }
+
+  .project-hero__facts {
+    padding: 1.15rem 1.25rem 0.35rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  }
+
+  .project-hero__facts dl {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .project-hero__facts dl > div {
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .project-hero__facts dl > div:last-child {
+    border-bottom: 0;
+    padding-bottom: 0.65rem;
+  }
+
+  .project-hero__facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .project-hero__facts dd {
+    margin-top: 0.32rem;
+    font-size: 0.88rem;
+    line-height: 1.52;
+    color: var(--text-2);
   }
 
   .project-hero__stack {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 1.35rem;
+    gap: 0.32rem;
   }
 
   .project-hero__stack li {
-    padding: 0.3rem 0.55rem;
-    border: 1px solid var(--world-line);
+    padding: 0.2rem 0.52rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
     font-family: var(--font-mono);
-    font-size: 0.6rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--world-muted);
+    font-size: 0.62rem;
+    letter-spacing: 0.03em;
+    color: var(--muted);
   }
 
-  .project-hero__art {
-    min-width: 0;
+  /* Cover */
+  .project-cover {
+    padding-bottom: clamp(2.5rem, 5.5vw, 4.5rem);
   }
 
-  /* World-aware buttons */
-  .project :global(.btn) {
-    border-color: var(--world-line-strong);
-    color: var(--world-ink);
+  .project-cover__frame {
+    margin: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 50px 110px -50px rgba(0, 0, 0, 0.9);
   }
 
-  .project :global(.btn:hover) {
-    background: var(--world-accent);
-    border-color: var(--world-accent);
-    color: var(--world-on-accent, #0b0c0e);
+  .project-cover__frame--image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-height: 40rem;
   }
 
-  .project :global(.btn--solid) {
-    background: var(--world-ink);
-    border-color: var(--world-ink);
-    color: var(--world-bg);
+  .project-cover__frame--image.tone-warm {
+    background: #f2eadc;
   }
 
-  .project :global(.btn--solid:hover) {
-    background: var(--world-accent);
-    border-color: var(--world-accent);
-    color: var(--world-on-accent, #0b0c0e);
+  .project-cover__frame--image.tone-dark {
+    background: #080b09;
   }
 
-  /* ---------- Plate ---------- */
-  .project-plate {
-    padding-bottom: clamp(3rem, 6vw, 5rem);
+  .project-cover__frame--image.tone-neutral {
+    background: var(--surface);
   }
 
-  .project-plate .section-head,
-  .project-body .section-head {
-    border-bottom-color: var(--world-line);
+  .project-cover__frame--image.fit-wide img {
+    width: 100%;
+    height: auto;
+    max-height: 40rem;
+    object-fit: cover;
+    object-position: center top;
   }
 
-  .project-plate .eyebrow,
-  .project-body .eyebrow {
-    color: var(--world-ink);
+  .project-cover__frame--image.fit-contain img {
+    width: 100%;
+    height: auto;
+    max-height: 40rem;
+    object-fit: contain;
   }
 
-  .project-plate .eyebrow__num,
-  .project-body .eyebrow__num {
-    color: var(--world-accent);
+  .project-cover__frame--video {
+    background: #06060f;
   }
 
-  .project-plate .section-head__rule,
-  .project-body .section-head__rule {
-    background: var(--world-line);
-  }
-
-  .project-plate .section-head__meta,
-  .project-body .section-head__meta {
-    color: var(--world-muted);
-  }
-
-  .plate--component {
-    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.18);
-  }
-
-  .plate__stage--component {
-    padding: clamp(0.75rem, 1.9vw, 1.5rem);
+  .project-cover__frame--type {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    padding: clamp(1.6rem, 4vw, 3.5rem);
     background:
-      radial-gradient(circle, color-mix(in srgb, var(--world-ink) 10%, transparent) 0.6px, transparent 0.9px) 0 0 / 22px 22px;
+      radial-gradient(75% 110% at 0% 0%, color-mix(in srgb, var(--project-accent) 20%, transparent), transparent 60%),
+      linear-gradient(150deg, #0e130f, #070a08);
   }
 
-  /* ---------- Body ---------- */
+  .project-cover__type-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--project-accent);
+  }
+
+  .project-cover__type-lines {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.6rem;
+    font-family: var(--font-mono);
+    font-size: clamp(1.05rem, 0.75rem + 1.7vw, 2.2rem);
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  .project-cover__type-lines li::before {
+    content: '— ';
+    color: var(--project-accent);
+  }
+
+  .project-cover__type-foot {
+    max-width: 60ch;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  /* Body */
   .project-body {
     padding-bottom: clamp(3.5rem, 7vw, 6rem);
   }
@@ -430,7 +458,7 @@ const plate = plates[d.world];
     top: calc(var(--header-h) + 2rem);
     display: flex;
     flex-direction: column;
-    gap: 1.75rem;
+    gap: 1.5rem;
   }
 
   .facts__list {
@@ -439,27 +467,27 @@ const plate = plates[d.world];
   }
 
   .facts__list > div {
-    padding: 0.95rem 0;
-    border-top: 1px solid var(--world-line);
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--line);
   }
 
   .facts__list > div:last-child {
-    border-bottom: 1px solid var(--world-line);
+    border-bottom: 1px solid var(--line);
   }
 
   .facts dt {
     margin-bottom: 0.35rem;
     font-family: var(--font-mono);
     font-size: 0.6rem;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: var(--world-muted);
+    color: var(--faint);
   }
 
   .facts dd {
-    font-size: 0.875rem;
+    font-size: 0.87rem;
     line-height: 1.55;
-    color: var(--world-ink);
+    color: var(--text-2);
   }
 
   .facts__stack {
@@ -469,110 +497,30 @@ const plate = plates[d.world];
     gap: 0.3rem 0.55rem;
     font-family: var(--font-mono);
     font-size: 0.68rem;
-    letter-spacing: 0.04em;
-    color: var(--world-muted);
+    letter-spacing: 0.03em;
+    color: var(--muted);
   }
 
   .facts__stack li:not(:last-child)::after {
     content: ' ·';
-    color: var(--world-accent);
+    color: var(--project-accent);
   }
 
   .facts__back {
     align-self: flex-start;
-    border-bottom-color: var(--world-line-strong);
-    color: var(--world-ink);
-  }
-
-  .facts__back:hover {
-    border-color: var(--world-accent);
-    color: var(--world-accent);
+    border-bottom-color: transparent;
   }
 
   .project-prose {
-    max-width: 44rem;
-    min-width: 0;
-    color: color-mix(in srgb, var(--world-ink) 86%, var(--world-bg));
+    max-width: 46rem;
   }
 
-  .project-prose :global(h2),
-  .project-prose :global(h3),
-  .project-prose :global(h4),
-  .project-prose :global(strong) {
-    color: var(--world-ink);
-  }
-
-  .project-prose :global(h2) {
-    font-family: var(--font-display);
-    font-size: clamp(1.9rem, 1.45rem + 1.7vw, 2.7rem);
-    font-weight: 500;
-    line-height: 1.04;
-    letter-spacing: -0.02em;
-  }
-
-  .project-prose :global(h2:not(:first-child)) {
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--world-line);
-    margin-top: 2.6em;
-  }
-
-  .project-prose :global(h3) {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--world-muted);
-    margin-top: 2.4em;
-  }
-
-  .project-prose :global(a) {
-    color: var(--world-ink);
-    text-decoration-color: var(--world-accent);
-  }
-
-  .project-prose :global(a:hover) {
-    color: var(--world-accent);
-    text-decoration-color: currentColor;
-  }
-
-  .project-prose :global(li::marker) {
-    color: var(--world-accent);
-  }
-
-  .project-prose :global(li + li) {
-    margin-top: 0.7em;
-  }
-
-  .project-prose :global(blockquote) {
-    border-left-color: var(--world-accent);
-    color: var(--world-ink);
-  }
-
-  .project-prose :global(code) {
-    border-color: var(--world-line);
-    background: color-mix(in srgb, var(--world-ink) 8%, transparent);
-    color: var(--world-ink);
-  }
-
-  .project-prose :global(pre) {
-    border-color: var(--world-line);
-    background: color-mix(in srgb, var(--world-bg) 72%, #000);
-    color: var(--world-ink);
-  }
-
-  .project-prose :global(hr) {
-    background: var(--world-line);
-  }
-
-  /* ---------- Next project ---------- */
+  /* Next */
   .project-next {
-    position: relative;
-    border-top: 1px solid var(--world-line);
+    border-top: 1px solid var(--line);
     background:
-      radial-gradient(70% 130% at 88% 50%, color-mix(in srgb, var(--world-accent) 16%, transparent), transparent 66%),
-      linear-gradient(150deg, var(--world-bg-2), var(--world-bg));
-    color: var(--world-ink);
+      radial-gradient(55% 140% at 88% 50%, rgba(216, 255, 62, 0.08), transparent 68%),
+      linear-gradient(150deg, var(--surface-2), var(--bg-2));
   }
 
   .project-next__link {
@@ -599,36 +547,38 @@ const plate = plates[d.world];
   }
 
   .project-next__meta .eyebrow {
-    color: var(--world-accent);
+    color: var(--next-accent);
   }
 
   .project-next__kind {
     font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.14em;
+    font-size: 0.62rem;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
-    color: var(--world-muted);
+    color: var(--faint);
   }
 
   .project-next__title {
     grid-area: title;
-    margin-top: 0.9rem;
-    font-size: clamp(2.9rem, 1.5rem + 6vw, 7rem);
-    line-height: 0.86;
-    letter-spacing: -0.032em;
-    color: var(--world-ink);
+    margin-top: 0.85rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.7rem, 1.4rem + 5.5vw, 6.4rem);
+    font-weight: 660;
+    line-height: 0.9;
+    letter-spacing: -0.038em;
+    color: var(--text);
     transition: transform 0.5s var(--ease);
   }
 
   .project-next__tagline {
     grid-area: tagline;
-    margin-top: 1rem;
-    max-width: 46ch;
+    margin-top: 0.95rem;
+    max-width: 48ch;
     font-family: var(--font-display);
     font-style: italic;
-    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.45rem);
+    font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.4rem);
     line-height: 1.3;
-    color: var(--world-muted);
+    color: var(--text-2);
   }
 
   .project-next__arrow {
@@ -637,10 +587,10 @@ const plate = plates[d.world];
     place-items: center;
     width: clamp(3.25rem, 5vw, 4.5rem);
     height: clamp(3.25rem, 5vw, 4.5rem);
-    border: 1px solid var(--world-line-strong);
+    border: 1px solid var(--line-strong);
     border-radius: 50%;
     font-size: 1.4rem;
-    color: var(--world-ink);
+    color: var(--text);
     transition:
       background 0.35s var(--ease),
       border-color 0.35s var(--ease),
@@ -650,44 +600,35 @@ const plate = plates[d.world];
 
   .project-next__link:hover .project-next__title,
   .project-next__link:focus-visible .project-next__title {
-    transform: translateX(0.5rem);
+    transform: translateX(0.45rem);
   }
 
   .project-next__link:hover .project-next__arrow,
   .project-next__link:focus-visible .project-next__arrow {
-    background: var(--world-accent);
-    border-color: var(--world-accent);
-    color: var(--world-on-accent, #0b0c0e);
+    background: var(--next-accent);
+    border-color: var(--next-accent);
+    color: var(--accent-ink);
     transform: translateX(6px);
   }
 
-  .project-next__link:focus-visible {
-    outline-color: var(--world-accent);
-  }
-
-  /* ---------- Responsive ---------- */
   @media (max-width: 960px) {
     .project-hero__grid {
       grid-template-columns: 1fr;
-      gap: 2.5rem;
+      align-items: start;
+      gap: 2rem;
     }
 
-    .project-hero__art {
-      max-width: 36rem;
-      width: 100%;
+    .project-hero__facts {
+      max-width: 34rem;
     }
 
     .project-body__grid {
       grid-template-columns: 1fr;
-      gap: 2.25rem;
+      gap: 2rem;
     }
 
     .facts {
       position: static;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: end;
-      gap: 1.5rem;
     }
 
     .facts__list {
@@ -697,27 +638,13 @@ const plate = plates[d.world];
     }
 
     .facts__list > div:last-child {
-      border-bottom: 0;
-    }
-
-    .facts__back {
-      margin-bottom: 0.95rem;
+      border-bottom: 1px solid var(--line);
     }
   }
 
   @media (max-width: 620px) {
-    .facts {
-      display: flex;
-      align-items: flex-start;
-    }
-
     .facts__list {
       grid-template-columns: 1fr;
-      width: 100%;
-    }
-
-    .facts__list > div:last-child {
-      border-bottom: 1px solid var(--world-line);
     }
 
     .project-next__link {
@@ -730,6 +657,10 @@ const plate = plates[d.world];
 
     .project-next__arrow {
       display: none;
+    }
+
+    .project-cover__frame {
+      border-radius: 16px;
     }
   }
 </style>

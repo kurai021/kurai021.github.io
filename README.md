@@ -1,9 +1,9 @@
 # kurai021.github.io
 
-Personal site of **Richard Armuelles** — independent software developer & product builder in Panamá.
-An editorial publication, a working portfolio, and a small set of interactive specimens, built with Astro and Svelte 5 and shipped as static files.
+Personal site of **Richard Armuelles** — independent software developer and product builder in Panamá.
+The current branch (`redesign/astro-svelte`) holds the second experimental version, **Throughline**: an interactive introduction to a software builder's public work, backed by six real case studies, a public project trail from 2013 to 2026, and a genuine Linux machine that boots in the browser.
 
-The current branch (`redesign/astro-svelte`) is the first full experimental version of the redesign. The visual direction is called **Ink & Signal**: dark ink ground (`#090a0c`), warm paper type (`#efe9dc`), a vermilion signal accent (`#ff5a2a`), editorial serif display type, monospace instrument labels, and hairline rules. It is an implemented direction, not a locked identity — see `AGENTS.md`.
+Built with Astro, Svelte 5 and TypeScript, shipped as static files. No analytics, no cookies, no third-party requests at runtime.
 
 ## Requirements
 
@@ -30,98 +30,113 @@ The site is fully static (`output` defaults to static). `astro.config.mjs` sets 
 
 | Route | Source | Notes |
 | --- | --- | --- |
-| `/` | `src/pages/index.astro` | Hero "index organism", positioning, work rows with hover/focus preview, journal cards |
-| `/work/` | `src/pages/work/index.astro` | World-banded work index: one full-width band per project with glyph, status, stack and link |
-| `/work/[slug]/` | `src/pages/work/[...slug].astro` | Full case study in the project's own palette + interactive specimen plate |
-| `/journal/` | `src/pages/journal/index.astro` | Markdown journal index, sample entries labelled |
-| `/journal/[slug]/` | `src/pages/journal/[...slug].astro` | Long-form reading layout, TOC, prev/next |
-| `/about/` | `src/pages/about.astro` | Identity card, working principles, bench list, contact |
+| `/` | `src/pages/index.astro` | Throughline hero, selected evidence, capabilities, live Linux machine, trail teaser |
+| `/work/` | `src/pages/work/index.astro` | Filterable case-study index (six projects) plus the grouped public trail |
+| `/work/[slug]/` | `src/pages/work/[...slug].astro` | Case study with real cover media, at-a-glance facts, Markdown notes and next-project band |
+| `/about/` | `src/pages/about.astro` | Capabilities with evidence links, working stack, principles, talks, contact |
+| `/machine/` | `src/pages/machine.astro` | Dedicated page for the opt-in Linux machine |
 | `/404.html` | `src/pages/404.astro` | Not-found page with routes back |
-| `/rss.xml` | `src/pages/rss.xml.ts` | RSS feed generated from published journal entries |
+
+Journal and RSS were removed in v2. There was no real writing behind the four sample entries, so placeholder articles are not published; the journal can return when genuine posts exist.
 
 ## Design system
 
-Tokens, base typography, prose styles, `.plate` presentation styles, per-world palettes, no-JS affordances and reduced-motion rules live in `src/styles/global.css`.
+Tokens, base typography, prose styles, section scaffolding, reveal and reduced-motion rules live in `src/styles/global.css`.
 
+- **Concept:** "Throughline" — dark carbon ground (`#070908`), warm off-white type (`#f1f3e9`), electric-lime primary accent (`#d8ff3e`), with per-era accents (tangerine, gold, violet, cyan, lime) used in the hero and trail. Svelte-free static HTML/CSS composes most of the site; Svelte islands are reserved for real interaction.
 - **Fonts** are self-hosted via Fontsource:
-  - Display: `Bodoni Moda Variable` (`@fontsource-variable/bodoni-moda`)
-  - UI / body: `Space Grotesk Variable` (`@fontsource-variable/space-grotesk`)
-  - Labels: `IBM Plex Mono` 400/500 (`@fontsource/ibm-plex-mono`)
-  - Journal reading: `Newsreader Variable` — imported only on the journal post route
-- **World palettes** (`hanji`, `telos`, `palm`, `worm`) are scoped through `data-world` attributes on the project detail page. Each world defines its own ground, ink, accent, muted and `--world-on-accent` colours so text stays legible in both light and dark worlds.
-- **Grain, rules, corner ticks, specimen tags** are decorative and `aria-hidden`. Nothing essential depends on them.
+  - Display: `Bricolage Grotesque Variable` (`@fontsource-variable/bricolage-grotesque`)
+  - UI / body: `Instrument Sans Variable` (`@fontsource-variable/instrument-sans`)
+  - Labels / code: `JetBrains Mono Variable` (`@fontsource-variable/jetbrains-mono`)
+- **Case-study accents** come from `accent` in each work file and feed `--project-accent` on the detail page and `--card-accent` on cards.
+- **Brand mark** lives in `src/components/BrandMark.astro`; `public/favicon.svg` is the standalone icon. No portrait photography is used.
 
-## Interactive experiences (Svelte islands)
+## Interactive experiences
 
 | Component | Where | What it does | Fallback |
 | --- | --- | --- | --- |
-| `OrganismCanvas.svelte` | Home hero | 302-node deterministic "index organism" (loosely inspired by the *C. elegans* connectome) drawn to canvas. Pointer proximity stimulates nodes, clicks fire a burst. Pause/play button; pauses off-screen and when the tab is hidden; starts paused and renders a still frame under `prefers-reduced-motion`. DPR capped at 2. | Static SVG specimen rendered at build time; visible without JS. |
-| `CommandIndex.svelte` | Header, all pages | Command palette (⌘K / Ctrl+K, or the "Index" button) searching pages, work and journal from a build-time index (`getSearchItems()`). Arrow keys + Enter to navigate, Escape to close, empty state. | Hidden without JS; header nav remains complete. |
-| `WorkIndex.svelte` | Home, work section | Work list where hovering or focusing a row shows a cursor-following mini preview plate for that world (HANJI split view, Telos schematic, Palm Blasters sprite, worm pet). | Rows are plain links rendered at build time and work with JS off. |
-| `HanjiDemo.svelte` | HANJI case study | Small editable split-view Markdown sketch: live preview (headings, emphasis, code, lists, quotes, links) with edit / split / read modes. Output is escaped, never injected as raw HTML. It is a demonstration sketch, not the HANJI app. | Caption + static case notes remain; controls hidden. |
-| `PalmToy.svelte` | Palm Blasters case study | Mini arcade toy: move with pointer or arrow keys, fire with click / Space / Enter, hit counter. Pauses when off-screen, respects reduced motion. | Controls hidden; case notes carry the story. |
-| `WormPet.svelte` | C. Elegans Pet case study | Virtual pet driven by a small touch-habituation loop: touch button, food pellet, energy/arousal meters and derived state labels. Pure client-side simulation, not the actual Omarchy plugin. | Controls hidden; static SVG + notes remain. |
-| `TelosPlate.astro` | Telos Genomics case study | Static illustrative SVG schematic (sequence bar, focus regions, residues). Explicitly labelled "illustrative — not measured data". | Pure HTML/SVG, no JS. |
-| `LocalTime.svelte` | Footer | Shows owner's local time in `America/Panama` (UTC−5). | Static fallback text in markup. |
-| `Header.astro` | All pages | Sticky header; mobile menu is a `<details>`/`<summary>` drawer so it works without JS. | Drawer still toggles natively. |
+| `Throughline.svelte` | Home hero | Canvas 2D ribbon of flowing strands across five GitHub-evidenced eras (2013–14, 2015–17, 2018–20, 2023–24, 2026). Choosing a chapter tweens palette and flow parameters; pointer movement bends the field; pause/play; pauses off-screen and when the tab is hidden; DPR capped at 2. Under `prefers-reduced-motion` it starts as a still frame and can be played manually. | A static SVG ribbon generated at build time from the same flow functions (`src/lib/throughline.ts`) renders before JavaScript loads and with JS off. |
+| `LinuxMachine.svelte` | Home `#machine` and `/machine/` | Opt-in real x86 virtual machine running Buildroot Linux 2.6.34.14 via v86 (WebAssembly). Boots headless, signs in as root over the serial console, streams output into a styled `<pre>` with a stateful ANSI/CR/backspace filter, and accepts commands through an accessible text input with history and guide-command buttons. Restart and stop release the machine. 32 MB guest RAM; **no network adapter**. | The section renders a static explanation, spec list and a transcript of a real session; nothing in `/machine/` is downloaded until the visitor presses Boot. |
+| `CommandIndex.svelte` | Header, all pages | ⌘K / Ctrl+K command palette searching pages, case studies, journey chapters and all 39 trail entries from build-time data (`getSearchItems()`). Arrow keys, Home/End, Enter to open, Escape/backdrop to close, empty state. | Button and dialog are hidden without JS; header navigation and the work index remain complete. |
+| `ProjectVideo.svelte` | Palm Blasters cover (card + case study) | Plays the project's real gameplay capture (`webm` + `mp4`, poster `webp`) muted and looping when motion is allowed, with a pause/play toggle. | With `prefers-reduced-motion` it does not autoplay and shows native video controls on the poster; the `<video>` element still works without JS. |
+| `LocalTime.svelte` | Footer and About | Shows the owner's local time in `America/Panama` (UTC−5). | Static "Panamá · UTC−5" text in markup. |
+| Work filter (inline script) | `/work/` | Filters the six case-study cards by capability, with `aria-pressed` state and a polite result count. | Filter toolbar stays hidden; all six cards are visible. |
+| `Header.astro` mobile menu | All pages | Native `<details>` / `<summary>` drawer under 820 px. | Works without JavaScript. |
 
-No AI chatbot, terminal emulator, WebGL scene, or analytics are included in this version. The choice not to add a novelty chatbot and a terminal is discussed in the sample journal entry `an-index-that-breathes.md`.
+### Live machine details
+
+The runtime files and credits are documented in `public/machine/README.txt`.
+
+- **Loader:** `/machine/libv86.js` is injected on demand; `window.V86` starts with `wasm_path: '/machine/v86.wasm'`, SeaBIOS/VGA BIOS, `linux.iso` as CD-ROM, `autostart: true`, `disable_speaker: true`.
+- **Download on demand:** about 8.15 MB total (`libv86.js` 0.36 MB, `v86.wasm` 1.96 MB, BIOS 0.17 MB, `linux.iso` 5.67 MB). Nothing under `/machine/` is requested before the Boot button is pressed.
+- **Input/output:** output arrives through `serial0-output-byte`; input is sent with `serial0_send(cmd + '\n')` from the page's own input. The guest has no network adapter. A 30-second boot timeout reports a recoverable error; Stop/Restart release the emulator.
+- **Licences:** v86 is BSD-2-Clause (`LICENSE-v86.txt`); the guest image contains Linux 2.6.34.14 (GPL-2.0) and BusyBox (GPL-2.0).
 
 ## Content authoring
 
-Collections and schemas are defined in `src/content.config.ts`.
-
-### Journal — `src/content/journal/*.md`
-
-```yaml
----
-title: "Post title"
-description: "A short summary used on cards and meta tags."
-pubDate: 2026-12-30
-updatedDate: 2027-01-08      # optional
-draft: false
-placeholder: false           # true = editorial placeholder, shown with a "Sample entry" tag
-tags: ["design", "meta"]
----
-```
-
-- `draft: true` excludes an entry from the journal index, RSS, static paths, prev/next navigation and the command-index search: draft entries are filtered out in `getJournalEntries()` and in the post route's `getStaticPaths()`.
-- `placeholder: true` is reserved for clearly labelled sample writing. The four current journal entries are placeholders written to demonstrate structure and voice; replace them with real posts and remove the flag.
-- Reading time is computed from the Markdown body (`readingTime()` in `src/lib/format.ts`).
-- H1 is reserved for the article title; use `##` and `###` in body copy. The article page generates a table of contents from H2 headings.
-
-### Work — `src/content/work/*.md`
+The `work` collection schema is defined in `src/content.config.ts`.
 
 ```yaml
 ---
 title: "Project name"
 tagline: "One-line pitch."
-summary: "Card description."
-order: 1                       # sort order in the index
-kind: "Desktop software"
+summary: "Card and meta description."
+order: 1
+kind: "Desktop product"
 role: "What the owner did"
-context: "Independent product"
 status: "Short, honest status line"
+years: "2015 — 2026"            # quote values that YAML would read as numbers
 stack: ["Tauri 2", "Svelte 5"]
-world: "hanji"                 # hanji | telos | palm | worm — selects palette + plate
-accent: "#c8452a"              # per-project accent used for row highlights and inline accents; world CSS tokens drive the main palette
-keywords: ["markdown editor", "Linux"]   # extra command-index search terms
+capabilities: [product, desktop] # product | interaction | desktop | systems | data
+keywords: ["markdown editor"]    # extra command-index search terms
 links:
-  - label: "Visit the site"
-    href: "https://example.com"
-    primary: true              # primary links become the main hero action
+  - label: "Source on GitHub"
+    href: "https://github.com/…"
+    primary: true
+accent: "#ffb35c"
+cover:                           # image | video | type
+  type: image
+  src: /media/example.webp
+  alt: "Describe the real screenshot"
+  fit: contain                   # wide | contain (for images)
+  tone: warm                     # neutral | warm | dark (for images)
+draft: false
 ---
 ```
 
-The detail page is a world-paletted editorial page: hero with project glyph, links and stack, an interactive specimen plate (switched in `src/pages/work/[...slug].astro` by `world`), sticky facts beside the Markdown prose, and a next-project band.
+For a `video` cover provide `src`, optional `srcMp4`, `poster` and `alt`. For a `type` cover provide `eyebrow`, `lines[]` and optional `footnote`. `draft: true` excludes an entry from the index, static paths and search.
 
-**Content honesty:** do not add metrics, client names, testimonials, or product status claims that are not evidenced. The four work entries were written from verified public project facts.
+### Case studies
+
+Six real projects, written from verified public facts and assets:
+
+- **HANJI** — Linux Markdown editor; MDWriter history from 2015, Tauri 2 + Svelte 5 + CodeMirror 6 rewrite in December 2026, release 26.12.2 (27 Dec 2026), Apache-2.0.
+- **C. Elegans Pet** — installable Omarchy plugin built on the real connectome, with Phase A/B/C experiment notes and limits documented.
+- **Palm Blasters** — Node Knockout 2013 game rebuilt in 2026 with local MediaPipe hand tracking, Fastify/SQLite/WebSockets, live on Railway, MIT.
+- **Rust Web Browser** — 12-crate Cargo workspace at Phase 9; typographic cover (no fabricated screenshot).
+- **Telos Genomics** — early-stage Telos-S ESM-2 structural scoring research prototype; real live-site screenshot; no clinical or forecast claims.
+- **Celeste for Omalauncher** — C renderer writing a 128×128 character grid, drawn by an OWL app with no webview.
+
+### Public trail
+
+`src/data/journey.ts` holds the five journey eras (colours, flow presets, copy, highlights) and the 39 grouped trail entries. Trail metadata and notes were compiled from the owner's public GitHub repositories (creation and last-push dates as of December 2026); notes paraphrase repository descriptions and READMEs. Telos Genomics is not on public GitHub and is explicitly excluded from the trail. **Do not invent dates, metrics, users, clients or outcomes.** Update the trail from GitHub evidence when repositories change.
+
+### Media
+
+Real project media lives in `public/media/`:
+
+| File | Source |
+| --- | --- |
+| `hanji-*.webp` | Public HANJI project website screenshots |
+| `celegans-pet.png` | `preview.png` from `kurai021/celegans_omarchy_pet` |
+| `palm-blasters.webm` / `.mp4` / `-poster.webp` | `palm_blasters.gif` from `kurai021/Palm-Blasters`, re-encoded for inline playback (original kept in the repo) |
+| `telos-hero.webp` | Screenshot of the live `telosgenomics.bio` home page |
 
 ## Social image & icon
 
-- `public/favicon.svg` — brand mark.
+- `public/favicon.svg` — the R brand mark.
 - `public/og.png` — 1200×630 social card.
-- Its reproducible source is `design/og-card.html` (self-contained, uses fonts from `node_modules` via relative paths). Regenerate with headless Chrome from the repo root:
+- Its reproducible source is `design/og-card.html` (uses fonts from `node_modules` via relative paths). Regenerate from the repo root with headless Chrome:
 
 ```sh
 /usr/bin/google-chrome-stable --headless=new --no-sandbox --disable-gpu --hide-scrollbars \
@@ -129,44 +144,44 @@ The detail page is a world-paletted editorial page: hero with project glyph, lin
   --screenshot=public/og.png "file://$PWD/design/og-card.html"
 ```
 
-(Chrome path may differ on other machines.) The checked-in `public/og.png` was generated this way and matches byte-for-byte.
+(Chrome path may differ on other machines. Fonts and the ribbon script need a moment to settle; check the output is 1200×630.)
 
 ## Accessibility, motion & performance notes
 
-- Skip link, semantic landmarks, single `<h1>` per page, visible focus styles, keyboard-operable palette, mobile menu works without JS.
-- `prefers-reduced-motion: reduce`: reveal transitions are disabled, the hero organism starts paused as a still frame (and can still be played manually), CSS animations in plates are disabled, canvas toys start paused/static.
-- Canvas toys pause via `IntersectionObserver` when off-screen and on `visibilitychange`; hero canvas caps DPR at 2. If a canvas 2D context is unavailable, the hero keeps the static SVG fallback.
-- All interactive plates are `client:visible` and content never depends on them; `<noscript>` notes explain the still plate.
-- Fonts are bundled locally (no third-party requests). Only the journal post route imports Newsreader.
+- Skip link, semantic landmarks, a single `<h1>` per page, visible focus outlines, labelled controls, `aria-live` status for the machine and era panel, and a keyboard-operable palette.
+- `prefers-reduced-motion: reduce`: reveal transitions are skipped, Throughline starts as a static frame (Play remains available), the Palm Blasters video does not autoplay and exposes native controls, and CSS transitions/animations collapse.
+- Throughline pauses when off-screen (`IntersectionObserver`) and when the tab is hidden (`visibilitychange`); DPR is capped at 2; only the hero canvas runs a continuous animation.
+- The Linux machine is fully opt-in: Boot loads ~8.15 MB on demand; nothing under `/machine/` is fetched on initial page load. Stop and Restart clean up timers and the emulator.
+- Lazy images use `loading="lazy"` and `decoding="async"`; fonts are bundled locally (no third-party runtime requests).
+- The `data-reveal` animation adds its hiding class only when JavaScript and `IntersectionObserver` are available and motion is not reduced, so content is never hidden by a failing enhancement.
+- Work-card hover/focus motion and transitions are decorative; all content and links exist in plain HTML.
 
 ## Verification performed (last run before commit)
 
-- `npm run build` — 13 pages plus RSS built without errors.
-- Playwright (headless Chrome) pass against `npm run preview`:
-  - Screenshots of all 10 content routes at 1440×900 and 390×844: no console/page errors, no horizontal overflow.
-  - Header fits at 320 / 360 / 390 / 768 / 1440 px; mobile menu opens with three links.
-  - Command palette: Ctrl+K opens and focuses input; "worm" finds C. Elegans Pet; Enter navigates; nonsense query shows empty state; Escape closes.
-  - Hero canvas renders non-blank, pause toggles state; work-row hover preview appears.
-  - HANJI demo: editing updates preview, raw HTML is escaped, read mode hides the source pane.
-  - Palm toy: canvas renders, clicks score a hit.
-  - Worm pet: touch messages/habituation state progress, feeding raises energy.
-  - Reduced motion: hero starts paused with stable frame, Play works; CSS animations off in Telos/Worm plates; reveal content visible.
-  - No-JS: content, work links, fallback SVG, nav and native mobile menu all work; all internal links resolve in `dist/`.
-  - `/rss.xml` contains 4 items and starts with XML declaration.
+These checks were run against a local static server serving `dist/` with headless Chrome (`google-chrome-stable`) and temporary scripts outside the repo.
 
-These checks were run via temporary scripts outside the repo (not committed as a test suite). If you change behaviour, re-verify — do not assume this list stays true.
+- `npm run build` — 11 pages built without errors (`/`, `/work/`, 6 case studies, `/about/`, `/machine/`, `/404.html`).
+- **Route sweep** at 1440×900 and 390×844: every route returns the expected status (404 for the missing path), no console or page errors, no horizontal overflow.
+- **axe-core 4** (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `best-practice`) on all 11 routes at 1280×900 and 390×844: **0 violations** (after fixing contrast on `--faint`, a label-in-name mismatch on the search button, and a heading-order skip in the machine notes).
+- **Throughline:** chapter button switches panel copy and `--era`; pointer movement over the canvas works; pause toggles to Play and back; reduced motion initialises paused; keyboard Enter on a chapter changes the era; no-JS page contains the built SVG fallback.
+- **Linux machine:** verified that no `/machine/` asset is requested before Boot; real boot reached `Running · root shell` in ~3.6–3.7 s; ran `uname -a`, `cat /etc/issue`, `free`, `ls /`, `ls /etc`, `df -h` and confirmed clean output with ANSI codes stripped; tested input history (ArrowUp), guide-command chip, Restart and Stop.
+- **Work and media:** capability filter reduces 6 cards to 3 for Desktop & Linux and restores All; count text updates; Palm Blasters video autoplays muted when motion is allowed and pauses/resumes via the toggle; reduced-motion mode shows controls and no autoplay; all lazy images load when scrolled; no-JS shows all 6 cards, hides the filter bar and lists 39 trail items.
+- **Navigation:** mobile menu opens with four links; search opens by button and by Ctrl+K, focuses the input, finds Telos Genomics and navigates on Enter, closes on Escape; tab order starts with skip link, brand, primary nav, search, hero actions; skip link becomes visible on focus; no broken internal links or `_blank` links without `noopener`.
+- **Reduced motion / no JS:** reveals stay visible; machine renders opt-in panel, details and real transcript; Throughline fallback SVG present.
 
-## Known limitations / next steps
+If you change behaviour, re-verify — do not assume this list stays true.
 
-- The four journal entries are editorial placeholders and should be replaced before publishing the journal as real writing.
-- The work accent colour is duplicated in Markdown frontmatter (`accent`) and the world CSS tokens in `global.css`; pick one source when the design settles.
-- Tailwind is not used; styling is hand-written CSS with custom properties.
-- No CI workflow, sitemap, analytics, or deployment configuration is part of this branch yet.
-- `design/og-card.html` duplicates the brand colours; regenerate `public/og.png` after palette changes.
-- The OG image uses absolute system Chrome instructions in this README; there is no npm script for it yet.
+## Known limitations / deliberately deferred
+
+- **Journal:** removed rather than shipping placeholder writing. Return to it only when real essays exist.
+- **No AI assistant, WebGL/3D hero, analytics, CMS, comments, newsletter, sitemap, robots or CI workflow** on this branch yet; deployment and `master` cutover remain undecided.
+- **Linux machine compromises:** serial console only (no VGA screen), Pentium III-class x86 emulation can feel slow on phones/low-power devices, no network inside the guest, ~8.15 MB downloaded on demand, 30 s boot timeout. Input on phones needs a keyboard. Tested in headless Chrome; other engines/devices not yet verified.
+- **Browser coverage:** interactive checks were run in headless Chrome only; no real-device or Safari/Firefox pass yet.
+- The OG card source duplicates palette values and is regenerated manually (no npm script). Work accents are also duplicated between content frontmatter and the trail-era metadata.
+- No automated test suite is committed; verification scripts were temporary.
 
 ## Project guidance
 
-Read [AGENTS.md](./AGENTS.md) before making substantial changes. It separates implemented decisions from open questions and future ideas.
+Read [AGENTS.md](./AGENTS.md) before making substantial changes. It separates confirmed direction, implemented v2 decisions, honest compromises and open questions.
 
 Do not merge `redesign/astro-svelte` into `master` unless the owner explicitly asks.

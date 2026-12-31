@@ -1,6 +1,5 @@
 export const site = {
   name: 'Richard Armuelles',
-  shortName: 'R. Armuelles',
   role: 'Independent software developer & product builder',
   location: 'Panamá, Panamá',
   timezone: 'America/Panama',
@@ -9,24 +8,33 @@ export const site = {
   github: 'https://github.com/kurai021',
   url: 'https://kurai021.github.io',
   description:
-    'Richard Armuelles is an independent software developer and product builder in Panamá. Products, experiments, and field notes on making ideas run.',
+    'Richard Armuelles is an independent software developer and product builder in Panamá. Since 2013 he has built web experiments, games, APIs, desktop tools and Linux-native software.',
 } as const;
 
 export const navigation = [
-  { href: '/work/', label: 'Work', index: '01' },
-  { href: '/journal/', label: 'Journal', index: '02' },
-  { href: '/about/', label: 'About', index: '03' },
+  { href: '/work/', label: 'Work' },
+  { href: '/machine/', label: 'Machine' },
+  { href: '/about/', label: 'About' },
 ] as const;
+
+export const capabilities = [
+  { id: 'product', label: 'Product engineering' },
+  { id: 'interaction', label: 'Interface & interaction' },
+  { id: 'desktop', label: 'Desktop & Linux' },
+  { id: 'systems', label: 'Systems & low-level' },
+  { id: 'data', label: 'Data & research' },
+] as const;
+
+export type CapabilityId = (typeof capabilities)[number]['id'];
 
 export interface SearchItem {
   title: string;
   subtitle: string;
   href: string;
-  group: 'Pages' | 'Work' | 'Journal';
+  group: 'Pages' | 'Case studies' | 'Trail';
   meta?: string;
   /** Extra search terms, not displayed. */
   keywords?: string;
-  external?: boolean;
 }
 
 export interface WorkCard {
@@ -36,10 +44,18 @@ export interface WorkCard {
   summary: string;
   order: number;
   kind: string;
+  role: string;
   status: string;
+  years: string;
   stack: string[];
+  capabilities: CapabilityId[];
   keywords: string[];
-  world: 'hanji' | 'telos' | 'palm' | 'worm';
   accent: string;
+  cover: WorkCover;
   href: string;
 }
+
+export type WorkCover =
+  | { type: 'image'; src: string; alt: string; fit: 'wide' | 'contain'; tone?: string }
+  | { type: 'video'; src: string; srcMp4?: string; poster: string; alt: string }
+  | { type: 'type'; eyebrow: string; lines: string[]; footnote?: string };

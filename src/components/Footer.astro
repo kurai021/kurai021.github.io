@@ -1,6 +1,6 @@
 ---
 import LocalTime from './LocalTime.svelte';
-import NodeMark from './NodeMark.astro';
+import BrandMark from './BrandMark.astro';
 import { navigation, site } from '../lib/site';
 
 const year = new Date().getFullYear();
@@ -10,27 +10,28 @@ const year = new Date().getFullYear();
   <div class="container">
     <div class="footer-cta">
       <p class="eyebrow">
-        <span class="eyebrow__dot" aria-hidden="true"></span>
-        Contact · Open to good conversations
+        <span class="eyebrow__mark" aria-hidden="true"></span>
+        Next step
       </p>
       <div class="footer-cta__grid">
-        <h2 class="footer-cta__title display">
-          Have something<br />
-          worth building?<br />
-          <em>Let’s make it run.</em>
+        <h2 class="footer-cta__title">
+          Have a real problem<br />
+          worth solving?
         </h2>
         <div class="footer-cta__side">
           <p>
-            I’m interested in conversations about software products, technical problems, and
-            collaborations where product thinking and engineering have to meet.
+            I’m interested in conversations about software products, technical problems and
+            collaborations where product thinking and engineering have to meet. Write to me with a
+            little context and what you are hoping to build.
           </p>
-          <a class="footer-cta__email" href={`mailto:${site.email}`}>
-            <span>{site.email}</span>
-            <span class="footer-cta__arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="link-arrow" href={site.github} target="_blank" rel="noopener noreferrer">
-            GitHub <span aria-hidden="true">↗</span>
-          </a>
+          <div class="footer-cta__actions">
+            <a class="btn btn--primary" href={`mailto:${site.email}`}>
+              {site.email} <span class="btn__arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="btn" href={site.github} target="_blank" rel="noopener noreferrer">
+              GitHub <span class="btn__arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
       </div>
     </div>
@@ -38,17 +39,17 @@ const year = new Date().getFullYear();
     <div class="footer-grid">
       <div class="footer-col footer-col--brand">
         <a class="footer-brand" href="/" aria-label={`${site.name} — home`}>
-          <NodeMark class="footer-brand__mark" />
+          <BrandMark class="footer-brand__mark" />
           <span>Richard Armuelles</span>
         </a>
         <p>
-          Independent software developer and product builder in Panamá. I design, engineer and ship
-          complete applications — and write about the process.
+          Independent software developer and product builder in Panamá. Since 2013, turning ideas
+          into software that runs — and showing the work.
         </p>
       </div>
 
       <nav class="footer-col" aria-label="Footer">
-        <h3>Index</h3>
+        <h3>Site</h3>
         <ul>
           <li><a href="/">Home</a></li>
           {navigation.map((item) => (
@@ -64,15 +65,21 @@ const year = new Date().getFullYear();
             <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
           </li>
           <li><a href={`mailto:${site.email}`}>Email</a></li>
-          <li><a href="/rss.xml">Journal RSS</a></li>
+          <li>
+            <a href="https://kurai021.github.io/HANJI/" target="_blank" rel="noopener noreferrer">HANJI <span aria-hidden="true">↗</span></a>
+          </li>
+          <li>
+            <a href="https://telosgenomics.bio/" target="_blank" rel="noopener noreferrer">Telos Genomics <span aria-hidden="true">↗</span></a>
+          </li>
         </ul>
       </div>
 
       <div class="footer-col footer-col--colophon">
         <h3>Colophon</h3>
         <p>
-          Set in Bodoni Moda, Space Grotesk, Newsreader and IBM Plex Mono. Built with Astro and
-          Svelte. No analytics, no cookies, no tracking.
+          Set in Bricolage Grotesque, Instrument Sans and JetBrains Mono. Built with Astro and
+          Svelte; the live machine runs v86 and Buildroot Linux. No analytics, no cookies, no
+          tracking.
         </p>
         <LocalTime client:idle />
       </div>
@@ -80,7 +87,7 @@ const year = new Date().getFullYear();
 
     <div class="footer-bottom">
       <span>© {year} Richard Armuelles</span>
-      <span class="footer-bottom__mid">Ideas, made to run.</span>
+      <span class="footer-bottom__mid">Built in Panamá · Showing the work since 2013</span>
       <a class="footer-bottom__top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </div>
   </div>
@@ -89,35 +96,32 @@ const year = new Date().getFullYear();
 <style>
   .site-footer {
     position: relative;
-    margin-top: clamp(3rem, 8vw, 6rem);
+    margin-top: clamp(3rem, 7vw, 5.5rem);
     border-top: 1px solid var(--line);
     background:
-      radial-gradient(60% 70% at 85% 0%, rgba(255, 90, 42, 0.07), transparent 70%),
-      var(--ink-2);
+      radial-gradient(55% 65% at 88% 0%, rgba(216, 255, 62, 0.06), transparent 70%),
+      var(--bg-2);
   }
 
   .footer-cta {
-    padding-block: clamp(3.5rem, 7vw, 6.5rem) clamp(3rem, 6vw, 5rem);
+    padding-block: clamp(3.25rem, 6.5vw, 6rem) clamp(2.75rem, 5.5vw, 4.75rem);
     border-bottom: 1px solid var(--line);
   }
 
   .footer-cta__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
-    gap: clamp(2rem, 5vw, 5rem);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(1.75rem, 5vw, 5rem);
     align-items: end;
-    margin-top: clamp(1.75rem, 3vw, 2.75rem);
+    margin-top: clamp(1.5rem, 3vw, 2.4rem);
   }
 
   .footer-cta__title {
-    font-size: clamp(2.5rem, 1.35rem + 4.6vw, 6rem);
-    line-height: 0.94;
-    letter-spacing: -0.028em;
-    color: var(--paper);
-  }
-
-  .footer-cta__title em {
-    color: var(--signal);
+    font-size: clamp(2.5rem, 1.35rem + 4.6vw, 5.7rem);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    font-weight: 650;
+    color: var(--text);
   }
 
   .footer-cta__side {
@@ -125,58 +129,35 @@ const year = new Date().getFullYear();
     flex-direction: column;
     align-items: flex-start;
     gap: 1.35rem;
-    padding-bottom: 0.35rem;
+    padding-bottom: 0.3rem;
   }
 
   .footer-cta__side p {
-    color: var(--paper-2);
-    line-height: 1.65;
-    max-width: 36ch;
+    color: var(--text-2);
+    line-height: 1.68;
+    max-width: 40ch;
   }
 
-  .footer-cta__email {
-    display: inline-flex;
-    align-items: center;
+  .footer-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.6rem;
-    color: var(--paper);
-    font-family: var(--font-display);
-    font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.8rem);
-    line-height: 1.2;
-    text-decoration: none;
-    border-bottom: 1px solid var(--line-strong);
-    padding-bottom: 0.25rem;
-    transition:
-      color 0.25s ease,
-      border-color 0.25s ease;
-  }
-
-  .footer-cta__arrow {
-    transition: transform 0.35s var(--ease);
-  }
-
-  .footer-cta__email:hover {
-    color: var(--signal);
-    border-color: var(--signal);
-  }
-
-  .footer-cta__email:hover .footer-cta__arrow {
-    transform: translateX(5px);
   }
 
   .footer-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.7fr) minmax(0, 0.8fr) minmax(0, 1.25fr);
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.6fr) minmax(0, 0.8fr) minmax(0, 1.25fr);
     gap: clamp(1.75rem, 4vw, 4rem);
-    padding-block: clamp(2.5rem, 5vw, 4rem);
+    padding-block: clamp(2.4rem, 4.5vw, 3.6rem);
     border-bottom: 1px solid var(--line);
   }
 
   .footer-col h3 {
     margin-bottom: 1rem;
     font-family: var(--font-mono);
-    font-size: 0.625rem;
-    font-weight: 400;
-    letter-spacing: 0.18em;
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--muted);
   }
@@ -189,21 +170,21 @@ const year = new Date().getFullYear();
   }
 
   .footer-col a {
-    color: var(--paper-2);
+    color: var(--text-2);
     font-size: 0.9rem;
     text-decoration: none;
     transition: color 0.2s ease;
   }
 
   .footer-col a:hover {
-    color: var(--signal);
+    color: var(--accent);
   }
 
   .footer-col p {
     color: var(--muted);
     font-size: 0.875rem;
-    line-height: 1.65;
-    max-width: 34ch;
+    line-height: 1.66;
+    max-width: 36ch;
   }
 
   .footer-brand {
@@ -211,41 +192,38 @@ const year = new Date().getFullYear();
     align-items: center;
     gap: 0.55rem;
     margin-bottom: 1rem;
-    color: var(--paper) !important;
+    color: var(--text) !important;
     font-family: var(--font-display);
-    font-size: 1.2rem;
-    letter-spacing: -0.01em;
+    font-size: 1.12rem;
+    font-weight: 620;
+    letter-spacing: -0.015em;
   }
 
   .footer-brand :global(.footer-brand__mark) {
-    width: 24px;
-    height: 24px;
-    color: var(--paper);
+    width: 26px;
+    height: 26px;
+    color: var(--accent);
   }
 
   .footer-col--colophon {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 1.1rem;
-  }
-
-  .footer-col--colophon :global(.local-time) {
-    margin-top: 0.25rem;
+    gap: 1.05rem;
   }
 
   .footer-bottom {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding-block: 1.35rem 1.6rem;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    padding-block: 1.3rem 1.5rem;
     font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.12em;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--faint);
-    flex-wrap: wrap;
   }
 
   .footer-bottom__mid {
@@ -253,13 +231,13 @@ const year = new Date().getFullYear();
   }
 
   .footer-bottom__top {
-    color: var(--paper-2);
+    color: var(--text-2);
     text-decoration: none;
     transition: color 0.2s ease;
   }
 
   .footer-bottom__top:hover {
-    color: var(--signal);
+    color: var(--accent);
   }
 
   @media (max-width: 980px) {
@@ -289,6 +267,11 @@ const year = new Date().getFullYear();
 
     .footer-bottom__mid {
       display: none;
+    }
+
+    .footer-cta__actions .btn {
+      width: 100%;
+      overflow-wrap: anywhere;
     }
   }
 </style>
