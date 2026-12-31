@@ -48,18 +48,18 @@ export async function getSearchItems(): Promise<SearchItem[]> {
       keywords: 'projects evidence archive',
     },
     {
-      title: 'Machine',
-      subtitle: 'Boot a real Linux machine in your browser.',
-      href: '/machine/',
-      group: 'Pages',
-      keywords: 'linux v86 wasm emulator terminal console experiment',
-    },
-    {
       title: 'Journal',
       subtitle: 'Notes, essays and field observations from the work in progress.',
       href: '/journal/',
       group: 'Pages',
       keywords: 'writing notes essays field notes thoughts',
+    },
+    {
+      title: 'Machine',
+      subtitle: 'Boot a real Linux machine in your browser.',
+      href: '/machine/',
+      group: 'Pages',
+      keywords: 'linux v86 wasm emulator terminal console experiment',
     },
     {
       title: 'About',
