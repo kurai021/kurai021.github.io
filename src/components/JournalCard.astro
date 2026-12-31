@@ -23,7 +23,7 @@ const accent = post.data.accent ?? 'var(--accent)';
   style={`--post-accent: ${accent}`}
 >
   <a class="journal-card__visual" href={`/journal/${post.id}/`} aria-label={`Read ${post.data.title}`}>
-    {#if cover}
+    {cover ? (
       <img
         src={cover.src}
         alt={cover.alt}
@@ -31,14 +31,14 @@ const accent = post.data.accent ?? 'var(--accent)';
         decoding="async"
         style={`object-position: ${cover.position}`}
       />
-      <span class="journal-card__visual-index">{String(index).padStart(2, '0')} / JOURNAL</span>
-    {:else}
+    ) : (
       <div class="journal-card__fallback" aria-hidden="true">
         <span class="journal-card__fallback-label">FIELD NOTE · {String(index).padStart(2, '0')}</span>
         <strong>{post.data.title}</strong>
         <span class="journal-card__fallback-mark">✳</span>
       </div>
-    {/if}
+    )}
+    {cover && <span class="journal-card__visual-index">{String(index).padStart(2, '0')} / JOURNAL</span>}
   </a>
 
   <div class="journal-card__body">
