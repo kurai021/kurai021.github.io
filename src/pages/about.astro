@@ -128,8 +128,8 @@ const talks = [
   title="About — Richard Armuelles"
   description="What Richard Armuelles can bring to a software project: product engineering, interface and real-time work, Linux-native desktop apps, systems engineering and applied data research."
 >
-  <main id="main">
-    <header class="page-head">
+  <main id="main" class="about-page">
+    <header class="page-head about-head">
       <div class="container page-head__inner">
         <p class="eyebrow">
           <span class="eyebrow__mark" aria-hidden="true"></span>
@@ -156,7 +156,7 @@ const talks = [
       </div>
     </header>
 
-    <section class="section section--line" aria-labelledby="about-caps-title">
+    <section class="section section--line about-capabilities" aria-labelledby="about-caps-title">
       <div class="container">
         <div class="section-head">
           <span class="eyebrow"><span class="eyebrow__num">01</span> Capabilities</span>
@@ -167,7 +167,7 @@ const talks = [
 
         <ul class="about-caps">
           {capabilityBlocks.map((block, i) => (
-            <li class="about-caps__item">
+            <li class="about-caps__item" data-reveal>
               <span class="about-caps__num">{pad(i + 1)}</span>
               <div class="about-caps__body">
                 <h3>{block.title}</h3>
@@ -212,7 +212,7 @@ const talks = [
 
         <div class="stack-grid">
           {stackGroups.map((group) => (
-            <div class="stack-col">
+            <div class="stack-col" data-reveal>
               <h3>{group.label}</h3>
               <ul>
                 {group.items.map((item) => (
@@ -244,7 +244,7 @@ const talks = [
 
         <div class="principles">
           {principles.map((item, i) => (
-            <article class="principle">
+            <article class="principle" data-reveal>
               <span class="principle__num">{pad(i + 1)}</span>
               <h3>{item.title}</h3>
               <p>{item.body}</p>
@@ -274,7 +274,7 @@ const talks = [
 
         <ul class="talks">
           {talks.map((talk) => (
-            <li>
+            <li data-reveal>
               <span class="talks__year">{talk.year}</span>
               <a class="talks__name" href={talk.href} target="_blank" rel="noopener noreferrer">
                 {talk.name} <span class="talks__ext" aria-hidden="true">↗</span>
@@ -635,4 +635,305 @@ const talks = [
       gap: 0.5rem;
     }
   }
+
+  /* Throughline continuation — this page has its own rhythm, not a new template. */
+  .about-page {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .about-head {
+    min-height: clamp(500px, 68svh, 780px);
+    display: flex;
+    align-items: flex-end;
+    padding-block: clamp(4.5rem, 8vw, 7.5rem) clamp(3rem, 6vw, 5rem);
+  }
+
+  .about-head .page-head__grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(18rem, 0.55fr);
+    gap: clamp(2rem, 6vw, 7rem);
+  }
+
+  .about-head .page-head__title {
+    max-width: 10ch;
+    font-size: clamp(3.5rem, 2rem + 6.8vw, 8.4rem);
+    line-height: 0.87;
+    letter-spacing: -0.055em;
+  }
+
+  .about-head .page-head__lede {
+    max-width: 33rem;
+    padding-bottom: 0.45rem;
+  }
+
+  .about-capabilities {
+    padding-top: clamp(4.5rem, 8vw, 7rem);
+  }
+
+  .about-caps {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .about-caps__item {
+    position: relative;
+    grid-template-columns: clamp(4rem, 8vw, 7.5rem) minmax(0, 1fr);
+    gap: clamp(0.8rem, 2.4vw, 2.25rem);
+    padding-block: clamp(2.2rem, 5vw, 4.5rem);
+    border-bottom-color: var(--line-strong);
+  }
+
+  .about-caps__item:nth-child(1) { --cap-accent: var(--orange); }
+  .about-caps__item:nth-child(2) { --cap-accent: var(--cyan); }
+  .about-caps__item:nth-child(3) { --cap-accent: var(--accent); }
+  .about-caps__item:nth-child(4) { --cap-accent: var(--violet); }
+  .about-caps__item:nth-child(5) { --cap-accent: #9bcf87; }
+
+  .about-caps__num {
+    position: sticky;
+    top: calc(var(--header-h) + 1.75rem);
+    align-self: start;
+    padding-top: 0.15rem;
+    color: var(--cap-accent, var(--accent));
+    font-size: clamp(1.35rem, 2.8vw, 2.8rem);
+    line-height: 0.9;
+    letter-spacing: -0.08em;
+  }
+
+  .about-caps__body {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    column-gap: clamp(1.5rem, 5vw, 5rem);
+    row-gap: 1.2rem;
+  }
+
+  .about-caps__body h3 {
+    max-width: 12ch;
+    font-size: clamp(1.7rem, 1.15rem + 2vw, 3.2rem);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+  }
+
+  .about-caps__body p {
+    max-width: 58ch;
+    font-size: clamp(0.98rem, 0.94rem + 0.18vw, 1.08rem);
+  }
+
+  .about-caps__evidence {
+    gap: 0.65rem 1.5rem;
+    margin-top: 0.35rem;
+  }
+
+  .about-caps__link {
+    color: var(--cap-accent, var(--text-2));
+    font-size: 0.66rem;
+  }
+
+  .about-caps__link:hover {
+    color: var(--text);
+  }
+
+  .stack-grid {
+    gap: 0;
+    border-block: 1px solid var(--line-strong);
+    padding-block: 0;
+  }
+
+  .stack-col {
+    position: relative;
+    min-width: 0;
+    padding: clamp(1.35rem, 2.5vw, 2.25rem) clamp(0.85rem, 1.8vw, 1.5rem);
+    border-right: 1px solid var(--line);
+  }
+
+  .stack-col:first-child { padding-left: 0; }
+  .stack-col:last-child { border-right: 0; padding-right: 0; }
+
+  .stack-col h3 {
+    margin-bottom: 1.25rem;
+    color: var(--accent);
+  }
+
+  .stack-col ul {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.32rem;
+  }
+
+  .stack-col li {
+    position: relative;
+    padding: 0.12rem 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    transition: color 0.2s ease, transform 0.3s var(--ease);
+  }
+
+  .stack-col li::before {
+    content: '↳';
+    display: inline-block;
+    margin-right: 0.5rem;
+    color: var(--faint);
+    transition: color 0.2s ease, transform 0.3s var(--ease);
+  }
+
+  .stack-col li:hover {
+    color: var(--text);
+    transform: translateX(3px);
+  }
+
+  .stack-col li:hover::before { color: var(--accent); }
+
+  .principles {
+    border-radius: 0;
+    border: 0;
+    border-top: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line-strong);
+    background: transparent;
+    gap: 0;
+  }
+
+  .principle {
+    min-height: 17rem;
+    padding: clamp(1.5rem, 3.2vw, 3rem);
+    background:
+      radial-gradient(70% 90% at 0% 0%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 72%),
+      var(--bg);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    transition: background 0.35s ease;
+  }
+
+  .principle:nth-child(2n) { border-right: 0; }
+  .principle:nth-last-child(-n + 2) { border-bottom: 0; }
+
+  .principle__num {
+    color: var(--accent);
+    font-size: 0.72rem;
+  }
+
+  .principle h3 {
+    max-width: 15ch;
+    font-size: clamp(1.45rem, 1.1rem + 1.1vw, 2.1rem);
+  }
+
+  .principle p { max-width: 50ch; }
+
+  .talks {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .talks li {
+    grid-template-columns: clamp(4rem, 8vw, 7.5rem) minmax(0, 1fr);
+    gap: clamp(0.8rem, 2.4vw, 2.25rem);
+    padding-block: clamp(1.05rem, 2.1vw, 1.65rem);
+  }
+
+  .talks__year {
+    font-size: 0.75rem;
+  }
+
+  .talks__name {
+    font-size: clamp(0.98rem, 0.9rem + 0.32vw, 1.18rem);
+  }
+
+  .about-contact {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(70% 110% at 4% 100%, rgba(216, 255, 62, 0.07), transparent 68%),
+      linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.012));
+  }
+
+  .about-contact__inner {
+    align-items: center;
+    gap: clamp(2rem, 7vw, 7rem);
+  }
+
+  .about-contact__title {
+    max-width: 10ch;
+    font-size: clamp(2.8rem, 1.5rem + 4.8vw, 6rem);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+  }
+
+  .about-contact__card {
+    border-radius: 2px;
+    border-color: var(--line-strong);
+    background:
+      radial-gradient(90% 90% at 100% 0%, rgba(216, 255, 62, 0.09), transparent 68%),
+      linear-gradient(145deg, var(--surface-2), var(--bg-2));
+  }
+
+  @supports (animation-timeline: view()) {
+    .about-caps__num {
+      animation: about-number-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+
+  @keyframes about-number-drift {
+    from { transform: translateY(1.2rem); }
+    to { transform: translateY(-1.2rem); }
+  }
+
+  @media (max-width: 900px) {
+    .about-head {
+      min-height: 0;
+      padding-block: 4.5rem 3.5rem;
+    }
+
+    .about-head .page-head__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .about-head .page-head__title { max-width: 11ch; }
+
+    .stack-col:nth-child(2n) { border-right: 0; }
+    .stack-col:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
+    .stack-col:nth-child(2n + 1) { padding-left: 0; }
+    .stack-col:nth-child(2n) { padding-right: 0; }
+  }
+
+  @media (max-width: 620px) {
+    .about-caps__item {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      padding-block: 1.8rem;
+    }
+
+    .about-caps__num {
+      position: static;
+      font-size: 1.15rem;
+    }
+
+    .stack-grid { grid-template-columns: 1fr; }
+    .stack-col,
+    .stack-col:first-child,
+    .stack-col:last-child {
+      padding: 1.35rem 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .stack-col:last-child { border-bottom: 0; }
+
+    .principle {
+      min-height: 0;
+      padding: 1.45rem 1.15rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .principle:nth-last-child(2) { border-bottom: 1px solid var(--line); }
+    .principle:last-child { border-bottom: 0; }
+
+    .talks li {
+      grid-template-columns: 3.25rem minmax(0, 1fr);
+    }
+
+    .about-contact__card {
+      padding: 1.2rem;
+    }
+  }
+
 </style>
