@@ -20,8 +20,8 @@ export async function getStaticPaths() {
 const { entry, readingTime, cover, newer, older } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
-const date = d.pubDate.toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' });
-const updated = d.updatedDate?.toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' });
+const date = d.pubDate.toLocaleDateString('en', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
+const updated = d.updatedDate?.toLocaleDateString('en', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
 const updatedIso = d.updatedDate?.toISOString().slice(0, 10);
 const socialImage = cover?.src ?? '/og.png';
 ---
