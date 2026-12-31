@@ -6,7 +6,7 @@ import { getWorkCards } from '../lib/content';
 import { eras } from '../data/journey';
 
 const work = await getWorkCards();
-const featuredSlugs = ['hanji', 'palm-blasters', 'c-elegans-pet', 'rust-web-browser'];
+const featuredSlugs = ['hanji', 'telos-genomics', 'palm-blasters', 'c-elegans-pet'];
 const featured = featuredSlugs
   .flatMap((slug) => {
     const item = work.find((entry) => entry.slug === slug);
