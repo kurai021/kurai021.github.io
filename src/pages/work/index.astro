@@ -17,7 +17,7 @@ const filters = [
 
 <BaseLayout
   title="Work — Richard Armuelles"
-  description="Six software case studies with real media and honest status, plus the public trail of projects and experiments back to 2013."
+  description="Selected software case studies and a deliberately edited set of fifteen artifacts across five chapters, from 2013 to the present."
 >
   <main id="main">
     <header class="page-head">
@@ -30,12 +30,12 @@ const filters = [
           <h1 class="page-head__title">Built, shipped, and written down.</h1>
           <div class="page-head__lede">
             <p>
-              Six projects with their real media, real releases and honest status. Filter by the
-              kind of problem, or go below the case studies for the smaller experiments that led
-              here.
+              Six case studies with real media, real releases and honest status. Below them is a short edit of
+              the longer journey: three artifacts from each chapter, chosen because they explain a
+              change in what I was interested in building.
             </p>
             <a class="link-arrow" href="#trail">
-              Jump to the public trail <span aria-hidden="true">↓</span>
+              Jump to the selected chapters <span aria-hidden="true">↓</span>
             </a>
           </div>
         </div>
@@ -81,22 +81,20 @@ const filters = [
     <section class="section section--line trail" id="trail" aria-labelledby="trail-title">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow"><span class="eyebrow__num">02</span> The public trail</span>
+          <span class="eyebrow"><span class="eyebrow__num">02</span> Selected chapters</span>
           <span class="section-head__rule"></span>
           <span class="section-head__meta">{trailCount} projects · 2013–2026</span>
         </div>
 
         <div class="section-intro">
-          <h2 id="trail-title" class="section-intro__title">Everything else on the way here.</h2>
+          <h2 id="trail-title" class="section-intro__title">A few things that changed the direction.</h2>
           <div class="section-intro__side">
             <p>
-              Compiled from my public GitHub repositories — creation and last-push dates as of
-              December 2026, with notes paraphrasing their READMEs. No invented milestones; these
-              are the actual experiments, workshops and side projects.
+              This is not a mirror of GitHub. Each period gets three selected artifacts: enough to show a shift
+              in interests and technique without turning the page into a repository inventory.
             </p>
             <p class="trail__aside-note">
-              Telos Genomics is independent research and does not appear in this public-repository
-              trail.
+              The selection favours projects that reveal a change in medium, scale or technical depth.
             </p>
           </div>
         </div>
@@ -110,7 +108,7 @@ const filters = [
                   <span class="trail__dot" aria-hidden="true"></span>
                   <span class="trail__years">{era.short}</span>
                   <span class="trail__label">{era.label}</span>
-                  <span class="trail__count">{group.items.length} projects</span>
+                  <span class="trail__count">{group.items.length} selected artifacts</span>
                   <span class="trail__chevron" aria-hidden="true"></span>
                 </summary>
                 <ul class="trail__list">
@@ -141,7 +139,7 @@ const filters = [
         </div>
 
         <p class="trail__foot">
-          Prefer to search instead of scan? Press <span class="kbd">Ctrl K</span> or
+          Looking for a particular project? Press <span class="kbd">Ctrl K</span> or
           <span class="kbd">⌘ K</span> and type any project name.
         </p>
       </div>
