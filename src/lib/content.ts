@@ -79,7 +79,7 @@ export async function getSearchItems(): Promise<SearchItem[]> {
   const eraItems: SearchItem[] = eras.map((era) => ({
     title: `${era.years} — ${era.label}`,
     subtitle: era.summary,
-    href: '/#throughline',
+    href: '/#journey',
     group: 'Journey',
     meta: 'Chapter',
     keywords: era.highlights.map((h) => h.name).join(' '),
@@ -89,8 +89,8 @@ export async function getSearchItems(): Promise<SearchItem[]> {
     group.items.map((item) => ({
       title: item.name,
       subtitle: item.note,
-      href: '/work/#trail',
-      group: 'Trail' as const,
+      href: '/#journey',
+      group: 'Journey' as const,
       meta: item.year,
       keywords: `trail ${group.eraId} ${item.name.replace(/[-_]/g, ' ')}`,
     })),
