@@ -918,15 +918,48 @@ const featured = featuredSlugs
     }
 
     .journey__visual {
-      position: relative;
-      top: auto;
+      position: sticky;
+      top: calc(var(--header-h) + 0.35rem);
+      z-index: 30;
       height: auto;
       min-height: 0;
-      margin-bottom: 1rem;
+      margin-bottom: 0.75rem;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--line);
+      background: rgba(7, 9, 8, 0.88);
+      backdrop-filter: blur(16px);
     }
 
     .journey__visual :global(.throughline--story) {
       min-height: 0;
+      gap: 0.35rem;
+    }
+
+    .journey__visual :global(.throughline--story .tl__stage) {
+      min-height: 132px;
+      max-height: 150px;
+      aspect-ratio: 2.8 / 1;
+    }
+
+    .journey__visual :global(.throughline--story .tl__story-state) {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.25rem 0 0;
+      border-top: 0;
+    }
+
+    .journey__visual :global(.throughline--story .tl__story-state > span) {
+      flex: none;
+      font-size: 0.55rem;
+    }
+
+    .journey__visual :global(.throughline--story .tl__story-state strong) {
+      max-width: none;
+      text-align: right;
+      font-size: 0.82rem;
+      line-height: 1.1;
     }
 
     .journey__chapter {
