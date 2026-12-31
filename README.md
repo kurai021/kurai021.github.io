@@ -82,8 +82,8 @@ Journal posts live in `src/content/journal/*.md`. The collection is static and f
 ---
 title: "A thought worth keeping"
 description: "A short introduction shown in the Journal index and search."
-pubDate: 2027-01-12
-updatedDate: 2027-01-14       # optional
+pubDate: 2026-12-30
+updatedDate: 2026-12-30       # optional
 tags: ["Software", "Making"]
 accent: "#d8ff3e"             # optional
 cover:                       # optional; overrides the first body image
