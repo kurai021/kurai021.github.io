@@ -868,7 +868,7 @@ const media = d.cover;
   }
 
   @supports (animation-timeline: view()) {
-    .project-cover__frame--image img,
+    .project-cover__frame--image.fit-wide img,
     .project-cover__frame--video :global(.pv__video),
     .project-prose figure.shot img {
       animation: project-image-drift linear both;
@@ -980,7 +980,7 @@ const media = d.cover;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .project-cover__frame--image img,
+    .project-cover__frame--image.fit-wide img,
     .project-cover__frame--video :global(.pv__video),
     .project-prose figure.shot img,
     .project-hero__title {
