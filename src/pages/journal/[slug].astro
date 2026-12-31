@@ -1,0 +1,476 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getJournalEntries, getJournalCover, getReadingTime } from '../../lib/journal';
+
+export async function getStaticPaths() {
+  const entries = await getJournalEntries();
+  return entries.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      readingTime: getReadingTime(entry),
+      cover: getJournalCover(entry),
+      newer: index > 0 ? entries[index - 1] : null,
+      older: index < entries.length - 1 ? entries[index + 1] : null,
+    },
+  }));
+}
+
+const { entry, readingTime, cover, newer, older } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const date = d.pubDate.toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' });
+const updated = d.updatedDate?.toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' });
+const socialImage = cover?.src ?? '/og.png';
+---
+
+<BaseLayout
+  title={`${d.title} — Journal — Richard Armuelles`}
+  description={d.description}
+  image={socialImage}
+  type="article"
+>
+  <main id="main" class="journal-post" style={`--post-accent: ${d.accent ?? 'var(--accent)'}`}>
+    <header class="journal-post-head">
+      <div class="container">
+        <nav class="journal-crumbs" aria-label="Breadcrumb">
+          <a href="/journal/">Journal</a>
+          <span aria-hidden="true">/</span>
+          <span>Entry</span>
+        </nav>
+
+        <div class="journal-post-head__grid" data-reveal>
+          <div class="journal-post-head__main">
+            <p class="eyebrow">
+              <span class="eyebrow__mark" aria-hidden="true"></span>
+              Journal · {d.tags[0] ?? 'Notes'}
+            </p>
+            <h1 class="journal-post-head__title">{d.title}</h1>
+            <p class="journal-post-head__description">{d.description}</p>
+          </div>
+          <aside class="journal-post-meta" aria-label="Publication details">
+            <div>
+              <span>Published</span>
+              <time datetime={d.pubDate.toISOString().slice(0, 10)}>{date}</time>
+            </div>
+            {updated && (
+              <div>
+                <span>Updated</span>
+                <time datetime={d.updatedDate.toISOString().slice(0, 10)}>{updated}</time>
+              </div>
+            )}
+            <div>
+              <span>Reading time</span>
+              <strong>{readingTime} min</strong>
+            </div>
+            {d.tags.length > 0 && (
+              <div class="journal-post-meta__tags">
+                <span>Topics</span>
+                <ul>
+                  {d.tags.map((tag) => <li>{tag}</li>)}
+                </ul>
+              </div>
+            )}
+          </aside>
+        </div>
+      </div>
+    </header>
+
+    {cover && (
+      <figure class="journal-post-cover" data-reveal>
+        <img
+          src={cover.src}
+          alt={cover.alt}
+          fetchpriority="high"
+          decoding="async"
+          style={`object-position: ${cover.position}`}
+        />
+        <figcaption class="container">
+          <span>{date}</span>
+          <span>Richard Armuelles · Journal</span>
+        </figcaption>
+      </figure>
+    )}
+
+    <article class="journal-reading container" aria-label={d.title}>
+      <div class="journal-reading__rail">
+        <a class="journal-reading__back link-arrow" href="/journal/">
+          <span aria-hidden="true">←</span> All entries
+        </a>
+        <span class="journal-reading__rail-label">A note from the work in progress</span>
+      </div>
+      <div class="prose journal-prose">
+        <Content />
+      </div>
+    </article>
+
+    <nav class="journal-post-end" aria-label="Continue reading">
+      <div class="container">
+        <div class="journal-post-end__top">
+          <span class="eyebrow"><span class="eyebrow__num">—</span> Keep wandering</span>
+          <a class="link-arrow" href="/journal/">Journal index <span aria-hidden="true">→</span></a>
+        </div>
+        {older ? (
+          <a class="journal-post-end__next" href={`/journal/${older.id}/`}>
+            <span class="journal-post-end__label">Older entry</span>
+            <strong>{older.data.title}</strong>
+            <span class="journal-post-end__arrow" aria-hidden="true">↘</span>
+          </a>
+        ) : (
+          <a class="journal-post-end__next" href="/work/">
+            <span class="journal-post-end__label">Explore the work</span>
+            <strong>Ideas are better when they become something.</strong>
+            <span class="journal-post-end__arrow" aria-hidden="true">↗</span>
+          </a>
+        )}
+        {newer && (
+          <a class="journal-post-end__newer" href={`/journal/${newer.id}/`}>
+            <span>Newer entry</span>
+            {newer.data.title} <span aria-hidden="true">↑</span>
+          </a>
+        )}
+      </div>
+    </nav>
+  </main>
+</BaseLayout>
+
+<style>
+  .journal-post {
+    position: relative;
+    isolation: isolate;
+    background:
+      radial-gradient(60% 50% at 90% 0%, color-mix(in srgb, var(--post-accent) 10%, transparent), transparent 72%),
+      var(--bg);
+  }
+
+  .journal-post-head {
+    padding-block: clamp(2rem, 4vw, 3rem) clamp(3rem, 7vw, 6rem);
+  }
+
+  .journal-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--faint);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .journal-crumbs a {
+    color: var(--text-2);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .journal-crumbs a:hover { color: var(--post-accent); }
+
+  .journal-post-head__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(15rem, 0.65fr);
+    gap: clamp(2rem, 7vw, 7rem);
+    align-items: end;
+    margin-top: clamp(3rem, 7vw, 6rem);
+  }
+
+  .journal-post-head__main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .journal-post-head__main .eyebrow__mark { background: var(--post-accent); box-shadow: 0 0 12px color-mix(in srgb, var(--post-accent) 65%, transparent); }
+
+  .journal-post-head__title {
+    margin-top: 1.2rem;
+    max-width: 11ch;
+    font-size: clamp(3.5rem, 1.7rem + 7vw, 8.6rem);
+    line-height: 0.84;
+    letter-spacing: -0.065em;
+    overflow-wrap: anywhere;
+  }
+
+  .journal-post-head__description {
+    margin-top: 1.5rem;
+    max-width: 48ch;
+    color: var(--text-2);
+    font-size: clamp(1.02rem, 0.96rem + 0.3vw, 1.2rem);
+    line-height: 1.72;
+  }
+
+  .journal-post-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+    padding: 0 0 0.4rem 1.3rem;
+    border-left: 1px solid color-mix(in srgb, var(--post-accent) 52%, var(--line));
+  }
+
+  .journal-post-meta > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .journal-post-meta > div > span {
+    color: var(--post-accent);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .journal-post-meta time,
+  .journal-post-meta strong {
+    color: var(--text-2);
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+
+  .journal-post-meta__tags ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    list-style: none;
+  }
+
+  .journal-post-meta__tags li {
+    padding: 0.2rem 0.45rem;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+  }
+
+  .journal-post-cover {
+    position: relative;
+    width: min(100% - 2 * var(--gutter), 1600px);
+    margin: 0 auto clamp(3.5rem, 7vw, 6rem);
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--post-accent) 25%, var(--line));
+    background: var(--surface);
+  }
+
+  .journal-post-cover img {
+    width: 100%;
+    height: clamp(280px, 54vw, 720px);
+    object-fit: cover;
+  }
+
+  .journal-post-cover figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.65rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.59rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .journal-reading {
+    display: grid;
+    grid-template-columns: minmax(10rem, 0.35fr) minmax(0, 1fr);
+    gap: clamp(2rem, 7vw, 7rem);
+    padding-bottom: clamp(4.5rem, 9vw, 8rem);
+  }
+
+  .journal-reading__rail {
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.4rem;
+    padding-top: 0.35rem;
+  }
+
+  .journal-reading__back {
+    color: var(--post-accent);
+  }
+
+  .journal-reading__rail-label {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    max-width: 16ch;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    line-height: 1.6;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .journal-prose {
+    max-width: 68ch;
+    font-size: clamp(1.04rem, 0.99rem + 0.22vw, 1.14rem);
+    line-height: 1.88;
+  }
+
+  .journal-prose h2 {
+    margin-top: 2.8em;
+    padding-top: 1.4rem;
+    border-top-color: color-mix(in srgb, var(--post-accent) 32%, var(--line));
+    font-size: clamp(1.9rem, 1.35rem + 1.7vw, 2.7rem);
+    letter-spacing: -0.045em;
+  }
+
+  .journal-prose h3 {
+    margin-top: 2.3em;
+    font-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.6rem);
+  }
+
+  .journal-prose img {
+    width: 100%;
+    height: auto;
+    margin-block: 2rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    box-shadow: 0 35px 80px -50px rgba(0, 0, 0, 0.9);
+  }
+
+  .journal-prose figure {
+    margin-block: 2.3rem;
+  }
+
+  .journal-prose figcaption {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    line-height: 1.6;
+  }
+
+  .journal-prose blockquote {
+    margin-block: 2.2rem;
+    padding: 0.5rem 0 0.5rem 1.4rem;
+    border-left: 2px solid var(--post-accent);
+    font-family: var(--font-display);
+    font-size: 1.22em;
+    line-height: 1.45;
+    color: var(--text);
+  }
+
+  .journal-post-end {
+    border-top: 1px solid var(--line-strong);
+    background:
+      radial-gradient(58% 100% at 90% 50%, color-mix(in srgb, var(--post-accent) 10%, transparent), transparent 72%),
+      var(--bg-2);
+  }
+
+  .journal-post-end > .container { padding-block: clamp(2.5rem, 5vw, 4.5rem); }
+
+  .journal-post-end__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .journal-post-end__top .eyebrow__num { color: var(--post-accent); }
+
+  .journal-post-end__next {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding-block: clamp(2rem, 5vw, 4rem);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .journal-post-end__label {
+    color: var(--post-accent);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .journal-post-end__next strong {
+    max-width: 13ch;
+    font-size: clamp(2.8rem, 1.5rem + 5.2vw, 6.5rem);
+    line-height: 0.87;
+    letter-spacing: -0.055em;
+    transition: transform 0.45s var(--ease);
+  }
+
+  .journal-post-end__arrow {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    color: var(--post-accent);
+    font-size: clamp(2rem, 4vw, 4rem);
+    transition: transform 0.4s var(--ease);
+  }
+
+  .journal-post-end__next:hover strong { transform: translateX(0.5rem); }
+  .journal-post-end__next:hover .journal-post-end__arrow { transform: translate(0.3rem, 0.3rem); }
+
+  .journal-post-end__newer {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    color: var(--text-2);
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+
+  .journal-post-end__newer span:first-child {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .journal-post-end__newer:hover { color: var(--post-accent); }
+
+  @supports (animation-timeline: view()) {
+    .journal-post-cover img {
+      animation: journal-cover-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+
+  @keyframes journal-cover-drift {
+    from { transform: scale(1.05) translateY(-1.5%); }
+    to { transform: scale(1.05) translateY(1.5%); }
+  }
+
+  @media (max-width: 900px) {
+    .journal-post-head__grid { grid-template-columns: 1fr; gap: 2rem; }
+    .journal-post-meta { flex-direction: row; flex-wrap: wrap; gap: 1rem 2rem; border-left: 0; border-top: 1px solid var(--line); padding: 1rem 0 0; }
+    .journal-post-meta > div { min-width: 8rem; }
+    .journal-reading { grid-template-columns: 1fr; gap: 1.5rem; }
+    .journal-reading__rail { flex-direction: row; align-items: center; flex-wrap: wrap; }
+    .journal-reading__rail-label { position: static; max-width: none; }
+  }
+
+  @media (max-width: 620px) {
+    .journal-post-head { padding-top: 1.5rem; }
+    .journal-post-head__grid { margin-top: 2.5rem; }
+    .journal-post-head__title { font-size: clamp(3.1rem, 14vw, 5.3rem); }
+    .journal-post-cover {
+      width: 100%;
+      margin-bottom: 3rem;
+      border-inline: 0;
+    }
+    .journal-post-cover img { height: 68vw; min-height: 230px; }
+    .journal-post-cover figcaption { padding-inline: var(--gutter); font-size: 0.52rem; }
+    .journal-reading { padding-bottom: 3.5rem; }
+    .journal-post-end__arrow { right: 0; }
+    .journal-post-end__newer { flex-wrap: wrap; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .journal-post-cover img { animation: none !important; transform: none !important; }
+  }
+</style>
