@@ -34,10 +34,12 @@ The site is fully static (`output` defaults to static). `astro.config.mjs` sets 
 | `/work/` | `src/pages/work/index.astro` | Filterable case-study index (six projects) plus the grouped public trail |
 | `/work/[slug]/` | `src/pages/work/[...slug].astro` | Case study with real cover media, at-a-glance facts, Markdown notes and next-project band |
 | `/about/` | `src/pages/about.astro` | Capabilities with evidence links, working stack, principles, talks, contact |
+| `/journal/` | `src/pages/journal/index.astro` | Chronological Markdown publication with image-led entry cards |
+| `/journal/[slug]/` | `src/pages/journal/[slug].astro` | Long-form reading page with reading time, tags and next/previous entries |
 | `/machine/` | `src/pages/machine.astro` | Dedicated page for the opt-in Linux machine |
 | `/404.html` | `src/pages/404.astro` | Not-found page with routes back |
 
-Journal and RSS were removed in v2. There was no real writing behind the four sample entries, so placeholder articles are not published; the journal can return when genuine posts exist.
+Journal is a permanent part of the site, but the collection starts empty rather than shipping placeholder articles. Add a Markdown file when there is something worth writing; the index and static routes are generated from the collection.
 
 ## Design system
 
@@ -71,6 +73,30 @@ The runtime files and credits are documented in `public/machine/README.txt`.
 - **Download on demand:** about 8.15 MB total (`libv86.js` 0.36 MB, `v86.wasm` 1.96 MB, BIOS 0.17 MB, `linux.iso` 5.67 MB). Nothing under `/machine/` is requested before the Boot button is pressed.
 - **Input/output:** output arrives through `serial0-output-byte`; input is sent with `serial0_send(cmd + '\n')` from the page's own input. The guest has no network adapter. A 30-second boot timeout reports a recoverable error; Stop/Restart release the emulator.
 - **Licences:** v86 is BSD-2-Clause (`LICENSE-v86.txt`); the guest image contains Linux 2.6.34.14 (GPL-2.0) and BusyBox (GPL-2.0).
+
+## Journal entries
+
+Journal posts live in `src/content/journal/*.md`. The collection is static and file-based: no CMS, database or publishing service is required. A post is a normal Markdown file with this frontmatter:
+
+```yaml
+---
+title: "A thought worth keeping"
+description: "A short introduction shown in the Journal index and search."
+pubDate: 2027-01-12
+updatedDate: 2027-01-14       # optional
+tags: ["Software", "Making"]
+accent: "#d8ff3e"             # optional
+cover:                       # optional; overrides the first body image
+  src: /media/journal/cover.webp
+  alt: "Describe the image"
+  position: center            # object-position value
+draft: false
+---
+```
+
+The card and article hero prefer `cover` when present. If omitted, the first Markdown image (`![alt](/media/journal/image.webp)`) or HTML `<img>` with a root-relative or remote URL becomes the cover automatically. Put reusable local images under `public/media/journal/` and reference them from the root. If there is no usable image, the index renders a typographic cover instead of inventing artwork. Files marked `draft: true` are excluded from the index, detail routes and command search.
+
+The estimated reading time is calculated from the Markdown body. Posts are sorted newest first by `pubDate`; the filename becomes the URL slug.
 
 ## Content authoring
 
@@ -173,7 +199,7 @@ If you change behaviour, re-verify — do not assume this list stays true.
 
 ## Known limitations / deliberately deferred
 
-- **Journal:** removed rather than shipping placeholder writing. Return to it only when real essays exist.
+- **Comments:** intentionally not ported with the static Journal. The old blog's implementation depended on server rendering, Netlify, OAuth sign-in and Astro DB; enabling comments here requires choosing a server-capable deployment and auth/database configuration.
 - **No AI assistant, WebGL/3D hero, analytics, CMS, comments, newsletter, sitemap, robots or CI workflow** on this branch yet; deployment and `master` cutover remain undecided.
 - **Linux machine compromises:** serial console only (no VGA screen), Pentium III-class x86 emulation can feel slow on phones/low-power devices, no network inside the guest, ~8.15 MB downloaded on demand, 30 s boot timeout. Input on phones needs a keyboard. Tested in headless Chrome; other engines/devices not yet verified.
 - **Browser coverage:** interactive checks were run in headless Chrome only; no real-device or Safari/Firefox pass yet.
