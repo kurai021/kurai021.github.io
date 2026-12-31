@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content';
 import { eras, trail } from '../data/journey';
 import type { SearchItem, WorkCard } from './site';
+import { getJournalEntries } from './journal';
 
 export async function getWorkEntries() {
   const entries = await getCollection('work', ({ data }) => !data.draft);
@@ -29,7 +30,7 @@ export async function getWorkCards(): Promise<WorkCard[]> {
 }
 
 export async function getSearchItems(): Promise<SearchItem[]> {
-  const work = await getWorkCards();
+  const [work, journal] = await Promise.all([getWorkCards(), getJournalEntries()]);
 
   const pages: SearchItem[] = [
     {
@@ -54,6 +55,13 @@ export async function getSearchItems(): Promise<SearchItem[]> {
       keywords: 'linux v86 wasm emulator terminal console experiment',
     },
     {
+      title: 'Journal',
+      subtitle: 'Notes, essays and field observations from the work in progress.',
+      href: '/journal/',
+      group: 'Pages',
+      keywords: 'writing notes essays field notes thoughts',
+    },
+    {
       title: 'About',
       subtitle: 'Capabilities, stack, approach and contact.',
       href: '/about/',
@@ -61,6 +69,15 @@ export async function getSearchItems(): Promise<SearchItem[]> {
       keywords: 'hire contact cv resume skills',
     },
   ];
+
+  const journalItems: SearchItem[] = journal.map((entry) => ({
+    title: entry.data.title,
+    subtitle: entry.data.description,
+    href: `/journal/${entry.id}/`,
+    group: 'Journal',
+    meta: entry.data.pubDate.toLocaleDateString('en', { year: 'numeric', month: 'short' }),
+    keywords: [entry.id.replace(/-/g, ' '), ...entry.data.tags].join(' '),
+  }));
 
   const caseStudies: SearchItem[] = work.map((item) => ({
     title: item.title,
@@ -96,5 +113,5 @@ export async function getSearchItems(): Promise<SearchItem[]> {
     })),
   );
 
-  return [...pages, ...caseStudies, ...eraItems, ...trailItems];
+  return [...pages, ...caseStudies, ...journalItems, ...eraItems, ...trailItems];
 }
