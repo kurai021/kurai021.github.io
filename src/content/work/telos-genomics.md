@@ -1,45 +1,74 @@
 ---
 title: Telos Genomics
-tagline: Exploratory structural genomic surveillance — reading a viral sequence in structural context, not just as a string.
-summary: Telos-S is an early-stage research product that scores user-provided FASTA sequences with a protein language model (ESM-2), weighs mutations by structural region and turns the result into a readable report.
-order: 5
-kind: Research prototype
-role: Research, product and engineering
-status: Early-stage · accepting pilot partners
-years: Ongoing research
-stack: [ESM-2, Protein language models, FASTA pipelines, Web application]
-capabilities: [data]
-keywords: [genomics, bioinformatics, esm-2, protein, protein language model, sars-cov-2, spike, surveillance, research, telos-s, fasta]
+tagline: An open research project exploring structural signals in viral evolution — and the limits of what those signals can tell us.
+summary: A computational genomics research effort spanning protein-language-model analysis, a reproducible SARS-CoV-2 Spike pipeline, a full-stack application and an auditable evaluation framework.
+order: 2
+kind: Research & engineering
+role: Research, architecture and full-stack engineering
+status: Completed research · public artifacts
+years: Research project
+stack: [Python, FastAPI, ESM-2 650M, Svelte 5, Vite, Docker, MCP]
+capabilities: [data, systems, product]
+keywords: [telos genomics, telos-s, computational biology, bioinformatics, genomics, esm-2, protein language models, sars-cov-2, spike, fasta, fastapi, svelte, docker, mcp, research, reproducibility, evaluation]
 links:
-  - label: Visit telosgenomics.bio
-    href: https://telosgenomics.bio/
+  - label: Read the paper · Zenodo
+    href: https://doi.org/10.5281/zenodo.21381358
     primary: true
+  - label: Explore the GitHub organization
+    href: https://github.com/Telos-Genomics
+    primary: false
+  - label: Visit the project website
+    href: https://www.telosgenomics.bio/
+    primary: false
 accent: '#6f9dff'
 cover:
   type: image
   src: /media/telos-hero.webp
-  alt: The Telos Genomics home page, headed “Structural Genomic Surveillance Engine”, with a blue background visual.
+  alt: Telos Genomics research project website.
   fit: wide
 ---
 
-Telos Genomics is research and proof-of-concept work on a hard, practical question: can a protein language model add a useful structural signal to genomic surveillance before formal lineage labels and clinical answers catch up?
+Telos Genomics began with a research question: could protein language models provide a useful structural perspective on viral mutations, complementing the lineage-based methods used in genomic surveillance?
 
-Its public face is **Telos-S**, a structural genomic surveillance engine that reads user-provided FASTA sequences and produces structural scores, quality assessments and exploratory evolutionary insights. The public site frames it around a specific workflow: reading the spike protein, scoring the threat, and delivering a structured report.
+The work became **Telos-S**, an end-to-end research system focused on the SARS-CoV-2 Spike protein. It brought together computational biology, backend and frontend engineering, containerized deployment, and an interface for inspecting analytical results.
 
-## How Telos-S approaches the problem
+This is a completed research effort, not a validated clinical or forecasting product. Its value is in the questions it explored, the systems it produced, and the public artifacts that make the work inspectable and open to improvement.
 
-1. **Read the spike in structural context.** Telos-S works over the 1,273 amino-acid positions of the spike protein. ESM-2 reads each residue in the context of the whole protein rather than treating the sequence as a bare string.
-2. **Weigh mutations by region.** Critical zones — the receptor-binding domain (319–541), the receptor-binding motif (437–508) and the Furin site (681–685) — carry higher weight in the score.
-3. **Resolve to a report.** The output is a structured analysis: an aggression score, a mutation map and a readable report, with a separate set of model-derived substitution candidates called Telos Prophet.
+## From sequence to analysis
 
-## What makes the product thinking interesting
+The backend implements a pipeline that takes SARS-CoV-2 FASTA data through several stages:
 
-The hard part of applied machine learning is not producing a number; it is describing what the number does and does not mean. On its own site, Telos-S labels its scenario explorer illustrative, calls Prophet’s substitution candidates hypotheses rather than calibrated probabilities or validated forecasts, and states plainly that whether a head start translates into clinical lead time remains an open question.
+1. **Sequence preparation.** Extract the Spike protein, align it against the Wuhan reference and identify incomplete or ambiguous positions.
+2. **Structural analysis.** Use ESM-2 650M to calculate mutation-level log-likelihood signals, with analytical weights organized around regions of biological interest.
+3. **Quality-aware reporting.** Distinguish reliable, suspicious and invalid positions, then produce mutation tables, visual summaries and lineage-oriented reports.
+4. **Exploratory hypotheses.** Telos Prophet explores candidate substitutions at selected Spike positions. These outputs are hypotheses derived from the model, not calibrated probabilities or validated evolutionary forecasts.
 
-That framing — an experimental structural signal meant to sit alongside human review, not replace it — is what makes this a credible early product rather than a black box.
+The project also explored an **Aggression Score**: an attempt to combine mutation-level signals and regional weighting into a single structural-risk indicator. That initial framing did not establish the predictive conclusions we had hoped for. The score should be understood as an experimental research construct, not as a measure of clinical severity, transmissibility or future epidemiological impact.
 
-## Status
+## A complete, inspectable system
 
-- **Early-stage research prototype.** The public site says it is accepting pilot partners for scoped work with their own sequences and workflows, across reinsurance, supply chain, aviation, laboratories and finance.
-- **What this page does not claim:** clinical validation, forecast accuracy or regulatory clearance. None of those are established.
-- **More:** [telosgenomics.bio](https://telosgenomics.bio/) — the screenshot above is the live public site.
+The work extended beyond an isolated model or notebook:
+
+- **Backend — Python and FastAPI.** Sequence processing, ESM-2 analysis, scoring, lineage-oriented interpretation and report generation.
+- **Frontend — Svelte 5 and Vite.** A web interface for submitting FASTA sequences and exploring analysis results, mutation maps and an interactive simulation.
+- **Deployment — Docker Compose.** A reproducible multi-service setup connecting the backend, frontend and supporting services.
+- **MCP integration.** An experimental Model Context Protocol server exposes structured analysis results to compatible AI clients, making it possible to inspect and compare outputs conversationally.
+- **Evaluation infrastructure.** A separate track records prospective predictions with timestamps and configuration hashes, supports retrospective curation and provides a scaffold for symmetric benchmarking against other methods.
+
+The evaluation work is particularly important: it separates the mechanics of producing a score from the harder question of whether that score corresponds to independently observed outcomes. Its documentation explicitly treats a failure to confirm the hypothesis as a valid research result.
+
+## What the project established — and what it did not
+
+Telos-S produced a working research pipeline, a full-stack application, deployment tooling, public source repositories and a published paper. Those are concrete engineering and research artifacts that can be examined, reproduced, challenged and improved.
+
+They do not amount to prospective validation, clinical utility, regulatory approval or demonstrated forecasting performance. The retrospective work and the evaluation framework are not substitutes for a sufficiently powered independent validation study.
+
+That distinction is part of the project's record, not a footnote to hide. Research is also the process of finding where an attractive hypothesis stops being supported by evidence.
+
+## Explore the work
+
+- [Research paper · DOI 10.5281/zenodo.21381358](https://doi.org/10.5281/zenodo.21381358)
+- [Backend · Python / FastAPI / ESM-2](https://github.com/Telos-Genomics/telos-s-backend)
+- [Frontend · Svelte 5 / Vite](https://github.com/Telos-Genomics/telos-s-frontend)
+- [Deployment · Docker Compose / MCP](https://github.com/Telos-Genomics/telos-s-deploy)
+- [Telos Genomics · project website](https://www.telosgenomics.bio/)
