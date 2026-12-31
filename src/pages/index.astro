@@ -162,34 +162,60 @@ const featured = featuredSlugs
       </div>
     </section>
 
-    <section class="detour" aria-labelledby="detour-title">
-      <div class="container detour__inner">
-        <div class="detour__aside">
-          <span class="detour__index">A SIDE QUEST</span>
-          <span class="detour__vertical" aria-hidden="true">WEBASSEMBLY · X86 · BUILDROOT</span>
+    <section class="detour-stage" aria-labelledby="detour-title">
+      <div class="detour">
+        <div class="detour__art" aria-hidden="true">
+          <span class="detour__shape detour__shape--disc"></span>
+          <span class="detour__shape detour__shape--ring"></span>
+          <span class="detour__axis"></span>
+          <span class="detour__cross"></span>
         </div>
-        <div class="detour__main">
-          <p class="eyebrow">A small detour below the interface</p>
-          <h2 id="detour-title">There’s a Linux machine hiding in this website.</h2>
-          <p>
-            Not a fake terminal and not a remote shell. A small x86 guest boots locally in the
-            browser through emulation. It exists because the boundary between a browser and a
-            machine is an interesting place to explore.
-          </p>
-          <a class="detour__link" href="/machine/">
-            Visit the machine room <span aria-hidden="true">↗</span>
-          </a>
+
+        <div class="container detour__inner">
+          <div class="detour__aside">
+            <span class="detour__index">A SIDE QUEST</span>
+            <span class="detour__vertical">WEBASSEMBLY · X86 · BUILDROOT</span>
+          </div>
+          <div class="detour__main">
+            <p class="eyebrow">A small detour below the interface</p>
+            <h2 id="detour-title">There’s a Linux machine hiding in this website.</h2>
+            <p>
+              Not a fake terminal and not a remote shell. A small x86 guest boots locally in the
+              browser through emulation. It exists because the boundary between a browser and a
+              machine is an interesting place to explore.
+            </p>
+            <a class="detour__link" href="/machine/">
+              Visit the machine room <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <span class="detour__number" aria-hidden="true">04</span>
         </div>
-        <span class="detour__number" aria-hidden="true">04</span>
+
+        <div class="detour__footnote" aria-hidden="true">
+          <span>LOCAL RUNTIME / NO REMOTE SHELL</span>
+          <span>SCROLL TO REBOOT ↓</span>
+        </div>
+        <div class="detour__wipe" aria-hidden="true"></div>
       </div>
     </section>
   </main>
 </BaseLayout>
 
 <style>
+  .home {
+    --home-gutter: clamp(2rem, 6vw, 7rem);
+    --home-max: 1760px;
+  }
+
+  .home .container {
+    width: 100%;
+    max-width: calc(var(--home-max) + var(--home-gutter) * 2);
+    padding-inline: var(--home-gutter);
+  }
+
   .hero {
     position: relative;
-    min-height: min(900px, calc(100svh - 4rem));
+    min-height: min(1040px, calc(100svh - 4rem));
     display: flex;
     align-items: center;
     overflow: hidden;
@@ -245,7 +271,7 @@ const featured = featuredSlugs
     position: relative;
     z-index: 1;
     margin-top: 1.1rem;
-    font-size: clamp(5.6rem, 14.2vw, 13.2rem);
+    font-size: clamp(6rem, 13.6vw, 17rem);
     font-weight: 660;
     line-height: 0.76;
     letter-spacing: -0.085em;
@@ -339,7 +365,13 @@ const featured = featuredSlugs
   }
 
   .journey {
-    padding: clamp(5rem, 10vw, 9rem) 0 clamp(5rem, 9vw, 8rem);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding: clamp(6rem, 11vw, 11rem) 0 clamp(6rem, 10vw, 9rem);
+    background:
+      radial-gradient(50% 44% at 4% 12%, rgba(77, 216, 240, 0.045), transparent 75%),
+      linear-gradient(180deg, #090d0b 0%, #070908 58%, #090b0a 100%);
     border-top: 1px solid var(--line);
   }
 
@@ -378,9 +410,9 @@ const featured = featuredSlugs
 
   .journey__grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
     align-items: start;
-    gap: clamp(2rem, 6vw, 6rem);
+    gap: clamp(3rem, 5.2vw, 7rem);
   }
 
   .journey__visual {
@@ -402,11 +434,11 @@ const featured = featuredSlugs
   .journey__chapter {
     position: relative;
     isolation: isolate;
-    min-height: min(76svh, 790px);
+    min-height: min(92svh, 980px);
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: clamp(2.5rem, 6vh, 5rem) 0;
+    padding: clamp(3rem, 7vh, 6rem) 0;
     border-top: 1px solid var(--line);
   }
 
@@ -538,8 +570,14 @@ const featured = featuredSlugs
   }
 
   .work {
-    padding: clamp(5rem, 10vw, 9rem) 0;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding: clamp(6rem, 11vw, 11rem) 0;
     border-top: 1px solid var(--line);
+    background:
+      radial-gradient(52% 62% at 92% 18%, rgba(173, 139, 255, 0.075), transparent 72%),
+      linear-gradient(180deg, #080b09 0%, #0b100d 48%, #070908 100%);
   }
 
   .work__topline {
@@ -559,8 +597,9 @@ const featured = featuredSlugs
 
   .work-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(1.4rem, 3vw, 2.5rem);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1.1rem, 2.3vw, 2.6rem);
+    row-gap: clamp(3rem, 6vw, 6rem);
     align-items: start;
   }
 
@@ -572,8 +611,18 @@ const featured = featuredSlugs
     grid-column: 1 / -1;
   }
 
+  .work-grid__item:nth-child(2) {
+    grid-column: 1 / span 7;
+  }
+
   .work-grid__item:nth-child(3) {
-    margin-top: clamp(2rem, 8vw, 7rem);
+    grid-column: 8 / span 5;
+    margin-top: clamp(5rem, 10vw, 10rem);
+  }
+
+  .work-grid__item:nth-child(4) {
+    grid-column: 3 / span 8;
+    margin-top: clamp(1rem, 4vw, 4rem);
   }
 
   .work-grid__item :global(.work-card) {
@@ -620,7 +669,21 @@ const featured = featuredSlugs
   }
 
   .work-grid__item:not(:first-child) :global(.work-card__body) {
-    padding-inline: 0;
+    padding-inline: clamp(1.25rem, 2.8vw, 3.25rem);
+    padding-bottom: clamp(1.5rem, 2.6vw, 2.75rem);
+  }
+
+  .work-grid__item:nth-child(4) :global(.work-card) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(18rem, 0.9fr);
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    border-top: 1px solid var(--line);
+    padding-top: 1.5rem;
+  }
+
+  .work-grid__item:nth-child(4) :global(.work-card__media) {
+    border: 0;
   }
 
   .practice {
@@ -664,15 +727,106 @@ const featured = featuredSlugs
     color: var(--text-2);
   }
 
-  .detour {
+  .detour-stage {
     position: relative;
+    height: 158svh;
+    background: var(--bg);
+    view-timeline-name: --detour-progress;
+    view-timeline-axis: block;
+  }
+
+  .detour {
+    position: sticky;
+    top: var(--header-h);
+    display: flex;
+    align-items: center;
+    height: calc(100svh - var(--header-h));
+    min-height: 520px;
     overflow: hidden;
+    isolation: isolate;
     background: var(--accent);
     color: var(--accent-ink);
   }
 
+  .detour__art {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .detour__shape {
+    position: absolute;
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    will-change: transform;
+  }
+
+  .detour__shape--disc {
+    width: clamp(22rem, 37vw, 48rem);
+    top: -22%;
+    right: 3%;
+    background: #aa91ff;
+    mix-blend-mode: multiply;
+    opacity: 0.9;
+  }
+
+  .detour__shape--ring {
+    width: clamp(16rem, 25vw, 32rem);
+    right: 26%;
+    bottom: -30%;
+    border: 1px solid rgba(7, 9, 8, 0.55);
+    box-shadow:
+      0 0 0 2.8rem rgba(7, 9, 8, 0.035),
+      0 0 0 5.6rem rgba(7, 9, 8, 0.025);
+  }
+
+  .detour__axis {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: rgba(7, 9, 8, 0.12);
+    transform: rotate(-12deg) scaleX(1.2);
+    transform-origin: center;
+  }
+
+  .detour__cross {
+    position: absolute;
+    top: 19%;
+    right: 19%;
+    width: clamp(2.5rem, 4vw, 4.5rem);
+    aspect-ratio: 1;
+    border: 1px solid rgba(7, 9, 8, 0.55);
+    border-radius: 50%;
+  }
+
+  .detour__cross::before,
+  .detour__cross::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    background: rgba(7, 9, 8, 0.55);
+    transform: translate(-50%, -50%);
+  }
+
+  .detour__cross::before {
+    width: 145%;
+    height: 1px;
+  }
+
+  .detour__cross::after {
+    width: 1px;
+    height: 145%;
+  }
+
   .detour__inner {
     position: relative;
+    z-index: 3;
     display: grid;
     grid-template-columns: 7rem minmax(0, 1fr) auto;
     gap: clamp(1.5rem, 4vw, 4rem);
@@ -688,7 +842,8 @@ const featured = featuredSlugs
   }
 
   .detour__index,
-  .detour__vertical {
+  .detour__vertical,
+  .detour__footnote {
     font-family: var(--font-mono);
     font-size: 0.62rem;
     letter-spacing: 0.15em;
@@ -701,7 +856,7 @@ const featured = featuredSlugs
   }
 
   .detour__main {
-    max-width: 62rem;
+    max-width: 74rem;
   }
 
   .detour__main .eyebrow {
@@ -709,18 +864,18 @@ const featured = featuredSlugs
   }
 
   .detour__main h2 {
-    max-width: 13ch;
+    max-width: 12ch;
     margin-top: 1.3rem;
-    font-size: clamp(3rem, 6.7vw, 7rem);
-    line-height: 0.88;
-    letter-spacing: -0.07em;
+    font-size: clamp(3.5rem, 7.5vw, 9rem);
+    line-height: 0.86;
+    letter-spacing: -0.075em;
     font-weight: 640;
   }
 
   .detour__main > p:not(.eyebrow) {
-    max-width: 53ch;
-    margin-top: 1.6rem;
-    font-size: 1rem;
+    max-width: 56ch;
+    margin-top: 1.8rem;
+    font-size: clamp(1rem, 0.96rem + 0.2vw, 1.12rem);
     line-height: 1.7;
     color: color-mix(in srgb, var(--accent-ink) 78%, transparent);
   }
@@ -750,12 +905,95 @@ const featured = featuredSlugs
   }
 
   .detour__number {
+    position: relative;
+    z-index: 3;
     align-self: end;
-    font-size: clamp(4rem, 12vw, 12rem);
+    font-size: clamp(5rem, 15vw, 16rem);
     line-height: 0.7;
     letter-spacing: -0.1em;
     font-weight: 650;
     opacity: 0.12;
+  }
+
+  .detour__footnote {
+    position: absolute;
+    z-index: 3;
+    right: var(--home-gutter);
+    bottom: 1.2rem;
+    left: var(--home-gutter);
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: rgba(7, 9, 8, 0.55);
+    font-size: 0.55rem;
+    pointer-events: none;
+  }
+
+  .detour__wipe {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    background: var(--bg);
+    transform: translateY(105%);
+    pointer-events: none;
+  }
+
+  @supports (view-timeline-name: --detour-progress) and (animation-timeline: --detour-progress) {
+    .detour__wipe {
+      animation: detour-wipe linear both;
+      animation-timeline: --detour-progress;
+      animation-range: cover 42% cover 66%;
+    }
+
+    .detour__inner,
+    .detour__footnote {
+      animation: detour-copy-out linear both;
+      animation-timeline: --detour-progress;
+      animation-range: cover 44% cover 66%;
+    }
+
+    .detour__shape--disc {
+      animation: detour-disc linear both;
+      animation-timeline: --detour-progress;
+      animation-range: cover 34% cover 74%;
+    }
+
+    .detour__shape--ring {
+      animation: detour-ring linear both;
+      animation-timeline: --detour-progress;
+      animation-range: cover 34% cover 74%;
+    }
+
+    .detour__cross {
+      animation: detour-cross linear both;
+      animation-timeline: --detour-progress;
+      animation-range: cover 34% cover 74%;
+    }
+  }
+
+  @keyframes detour-wipe {
+    from { transform: translateY(105%); }
+    to { transform: translateY(0); }
+  }
+
+  @keyframes detour-copy-out {
+    from { opacity: 1; transform: translate3d(0, 0, 0); }
+    to { opacity: 0; transform: translate3d(0, -5vh, 0); }
+  }
+
+  @keyframes detour-disc {
+    from { transform: translate3d(0, 18vh, 0) scale(0.82); }
+    to { transform: translate3d(-10vw, -22vh, 0) scale(1.18); }
+  }
+
+  @keyframes detour-ring {
+    from { transform: translate3d(0, -8vh, 0) scale(0.82) rotate(-12deg); }
+    to { transform: translate3d(13vw, 18vh, 0) scale(1.22) rotate(24deg); }
+  }
+
+  @keyframes detour-cross {
+    from { transform: translate3d(0, 12vh, 0) rotate(0); opacity: 0.3; }
+    to { transform: translate3d(-16vw, -16vh, 0) rotate(135deg); opacity: 0.9; }
   }
 
   @supports (animation-timeline: view()) {
@@ -817,6 +1055,32 @@ const featured = featuredSlugs
     to { transform: translate3d(0, -5vh, 0); opacity: 0.1; }
   }
 
+  @media (min-width: 1500px) {
+    .hero__title {
+      font-size: clamp(12rem, 13.6vw, 19rem);
+    }
+
+    .journey__heading {
+      grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 0.65fr);
+      gap: 5rem;
+    }
+
+    .journey__grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(4rem, 6vw, 8rem);
+    }
+
+    .journey__chapter h3 {
+      max-width: 15ch;
+      font-size: clamp(3.8rem, 4.4vw, 5.5rem);
+    }
+
+    .work__heading {
+      grid-template-columns: minmax(0, 1.2fr) minmax(22rem, 0.55fr);
+      gap: 5rem;
+    }
+  }
+
   @media (max-width: 1000px) {
     .hero__title {
       font-size: clamp(5rem, 15vw, 10rem);
@@ -842,7 +1106,41 @@ const featured = featuredSlugs
     }
   }
 
+  @media (max-width: 1000px) {
+    .work-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1.25rem;
+      row-gap: 3.5rem;
+    }
+
+    .work-grid__item:first-child {
+      grid-column: 1 / -1;
+    }
+
+    .work-grid__item:nth-child(2) {
+      grid-column: 1;
+    }
+
+    .work-grid__item:nth-child(3) {
+      grid-column: 2;
+      margin-top: 4rem;
+    }
+
+    .work-grid__item:nth-child(4) {
+      grid-column: 1 / -1;
+      margin-top: 1rem;
+    }
+
+    .work-grid__item:nth-child(4) :global(.work-card) {
+      grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.9fr);
+    }
+  }
+
   @media (max-width: 760px) {
+    .home {
+      --home-gutter: 1.2rem;
+    }
+
     .hero {
       min-height: calc(90svh - 4rem);
       padding-block: 2rem 3.5rem;
@@ -964,7 +1262,7 @@ const featured = featuredSlugs
 
     .journey__chapter {
       min-height: 0;
-      padding: 3rem 0 3.5rem;
+      padding: 4rem 0 4.5rem;
     }
 
     .journey__chapter h3 {
@@ -978,6 +1276,27 @@ const featured = featuredSlugs
 
     .work-grid {
       grid-template-columns: 1fr;
+      row-gap: 3rem;
+    }
+
+    .work-grid__item:first-child,
+    .work-grid__item:nth-child(2),
+    .work-grid__item:nth-child(3),
+    .work-grid__item:nth-child(4) {
+      grid-column: 1;
+      margin-top: 0;
+    }
+
+    .work-grid__item:nth-child(4) :global(.work-card) {
+      display: flex;
+    }
+
+    .work-grid__item:nth-child(4) :global(.work-card__media) {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .work-grid__item:not(:first-child) :global(.work-card__body) {
+      padding-inline: 1.25rem;
     }
 
     .work-grid__item:first-child {
@@ -1015,9 +1334,50 @@ const featured = featuredSlugs
       padding-top: 0;
     }
 
+    .detour-stage {
+      height: 140svh;
+    }
+
+    .detour {
+      min-height: 0;
+      height: calc(100svh - var(--header-h));
+    }
+
     .detour__inner {
       grid-template-columns: 2rem minmax(0, 1fr);
       gap: 1rem;
+      padding-block: 3rem;
+    }
+
+    .detour__shape--disc {
+      width: 75vw;
+      top: -5%;
+      right: -25%;
+    }
+
+    .detour__shape--ring {
+      width: 55vw;
+      right: 4%;
+      bottom: -14%;
+    }
+
+    .detour__cross {
+      top: 13%;
+      right: 17%;
+    }
+
+    .detour__wipe {
+      transform: translateY(105%);
+    }
+
+    .detour__footnote {
+      right: 1.2rem;
+      left: 1.2rem;
+      font-size: 0.48rem;
+    }
+
+    .detour__footnote span:last-child {
+      display: none;
     }
 
     .detour__vertical {
@@ -1026,6 +1386,13 @@ const featured = featuredSlugs
 
     .detour__main h2 {
       font-size: clamp(3.1rem, 12vw, 5.3rem);
+    }
+
+    .detour__number {
+      position: absolute;
+      right: 1rem;
+      bottom: 1rem;
+      font-size: 5rem;
     }
 
     .detour__number {
@@ -1064,7 +1431,25 @@ const featured = featuredSlugs
     }
   }
 
+  :global(.site-footer) {
+    margin-top: 0;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .detour__wipe {
+      display: none;
+    }
+
+    .detour__inner,
+    .detour__footnote,
+    .detour__shape--disc,
+    .detour__shape--ring,
+    .detour__cross {
+      animation: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
+
     .hero__scroll-arrow,
     .journey__artifact-arrow,
     .detour__link span {
