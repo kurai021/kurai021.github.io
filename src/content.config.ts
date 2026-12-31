@@ -70,7 +70,7 @@ const journal = defineCollection({
     tags: z.array(z.string()).default([]),
     accent: z.string().optional(),
     cover: z.object({
-      src: z.string(),
+      src: z.string().startsWith('/'),
       alt: z.string(),
       position: z.string().default('center'),
     }).optional(),
