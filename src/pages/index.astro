@@ -78,6 +78,7 @@ const featured = featuredSlugs
                 class="journey__chapter"
                 data-journey-step
                 data-journey-index={i}
+                data-chapter-number={`0${i + 1}`}
                 style={`--chapter-color: ${era.color}`}
                 aria-labelledby={`chapter-${era.id}`}
               >
@@ -399,6 +400,8 @@ const featured = featuredSlugs
   }
 
   .journey__chapter {
+    position: relative;
+    isolation: isolate;
     min-height: min(76svh, 790px);
     display: flex;
     flex-direction: column;
@@ -409,6 +412,22 @@ const featured = featuredSlugs
 
   .journey__chapter:last-child {
     border-bottom: 1px solid var(--line);
+  }
+
+  .journey__chapter::before {
+    content: attr(data-chapter-number);
+    position: absolute;
+    z-index: -1;
+    top: 17%;
+    right: -0.02em;
+    color: rgba(241, 243, 233, 0.035);
+    font-family: var(--font-display);
+    font-size: clamp(9rem, 21vw, 18rem);
+    font-weight: 700;
+    line-height: 0.7;
+    letter-spacing: -0.12em;
+    pointer-events: none;
+    user-select: none;
   }
 
   .journey__chapter-top {
@@ -748,21 +767,54 @@ const featured = featuredSlugs
       animation-range: entry 8% entry 48%;
     }
 
+    .journey__chapter::before {
+      animation: chapter-numeral linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
     .work-grid__item:not(:first-child) :global(.work-card__media) {
       animation: media-drift linear both;
       animation-timeline: view();
-      animation-range: cover 0% cover 100%;
+      animation-range: entry 0% exit 100%;
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .hero__title {
+      animation: hero-title-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0vh 70vh;
+    }
+
+    .hero__bottom {
+      animation: hero-meta-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0vh 55vh;
     }
   }
 
   @keyframes chapter-arrive {
-    from { opacity: 0.45; transform: translateY(26px); }
+    from { opacity: 0.4; transform: translateY(34px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
+  @keyframes chapter-numeral {
+    from { opacity: 0; transform: translate3d(0, 7vh, 0) scale(0.92); }
+    to { opacity: 0.12; transform: translate3d(0, -8vh, 0) scale(1.04); }
+  }
+
   @keyframes media-drift {
-    from { transform: translateY(12px); }
-    to { transform: translateY(-12px); }
+    from { transform: translateY(44px); }
+    to { transform: translateY(-44px); }
+  }
+
+  @keyframes hero-title-drift {
+    to { transform: translate3d(0, -10vh, 0); opacity: 0.12; }
+  }
+
+  @keyframes hero-meta-drift {
+    to { transform: translate3d(0, -5vh, 0); opacity: 0.1; }
   }
 
   @media (max-width: 1000px) {
