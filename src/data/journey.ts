@@ -57,12 +57,12 @@ export const eras: Era[] = [
     tab: 'Play',
     color: '#ff8b52',
     summary:
-      'The first public experiments were about new kinds of input: a webcam game that turned a body into a controller, a tiny virtual pet for Firefox OS, and head tracking that bent a field of particles. The browser was already more than a document.',
+      'The early work explored what the browser could do beyond displaying pages: a Tamagotchi-like experiment for Firefox OS, a webcam-controlled arcade game, and a hands-on workshop introducing Firefox OS and its emerging Web APIs. It was also a time of sharing the open web and helping others discover what these new capabilities made possible.',
     flow: { amp: 1.08, freq: 1.35, weave: 0.45, speed: 0.58, spread: 0.34, strands: 44, pulses: 9 },
     highlights: [
-      { name: 'Palm Blasters', note: 'Webcam-controlled arcade · Node Knockout 2013', year: '2013', href: '/work/palm-blasters/' },
       { name: 'TMGC-JS', note: 'A Tamagotchi for Firefox OS', year: '2013–15', href: gh('TMGC-JS') },
-      { name: 'Space Headtracking', note: 'Head-tracked particles in the browser', year: '2014', href: gh('space_headtracking') },
+      { name: 'Palm Blasters', note: 'Webcam-controlled arcade · Node Knockout 2013', year: '2013', href: '/work/palm-blasters/' },
+      { name: 'FLISoL Workshop', note: 'Firefox OS and the emerging Web APIs', year: '2015', href: gh('FLISoL-Taller-2015') },
     ],
   },
   {
@@ -85,18 +85,18 @@ export const eras: Era[] = [
   {
     id: '2018',
     index: 3,
-    short: '2018–20',
-    years: '2018 — 2020',
+    short: '2018–22',
+    years: '2018 — 2022',
     label: 'Move from experiments to products',
     tab: 'Products',
     color: '#ad8bff',
     summary:
-      'The experiments started to connect to complete workflows: finding recipes through food recognition, building a REST API with a database behind it, and making a bot that brought a large catalogue into a chat interface. More attention went to the whole journey from idea to something usable.',
+      'The focus shifted toward building things for real people and communities. Animebot began as a serious bot for Amino communities, Yummyfind explored food and recipe discovery, and LCD Lab Auction House brought a web3 storefront and auction experience to Solana for Leo Caillard’s Stone Heads project. Different domains, but a more complete sense of what it takes to ship a product.',
     flow: { amp: 0.88, freq: 1.05, weave: 1.2, speed: 0.5, spread: 0.4, strands: 54, pulses: 12 },
     highlights: [
+      { name: 'Animebot', note: 'A community bot built for Amino', year: '2018–22', href: gh('animebot') },
       { name: 'Yummyfind', note: 'Recipe discovery and food recognition', year: '2018–21', href: gh('Yummyfind') },
-      { name: 'Todo List API', note: 'Express and PostgreSQL', year: '2018', href: gh('todo-list-api') },
-      { name: 'Marvel Bot', note: 'A Telegram interface for Marvel data', year: '2018–20', href: gh('telegram-marvel-bot') },
+      { name: 'LCD Lab Auction House', note: 'A Solana storefront and auction for Stone Heads', year: '2022', href: gh('lcdlab-auctionhouse') },
     ],
   },
   {
@@ -125,12 +125,12 @@ export const eras: Era[] = [
     tab: 'Build',
     color: '#d8ff3e',
     summary:
-      'The current work moves between a Linux desktop writing product, an installable Omarchy plugin shaped by a connectome experiment, and a browser engine written from scratch in Rust. Different scales, one recurring question: what happens when I take responsibility for the whole system?',
+      'The current work takes on more of the path from research and architecture to implementation and release: a Linux desktop writing product, an installable Omarchy plugin shaped by a connectome experiment, and Telos Genomics, an open computational genomics research project whose code, methods and conclusions remain available for scrutiny.',
     flow: { amp: 0.84, freq: 1.18, weave: 1.42, speed: 0.62, spread: 0.42, strands: 62, pulses: 17 },
     highlights: [
       { name: 'HANJI 26.12', note: 'A source-first Markdown editor for Linux', year: '2026', href: '/work/hanji/' },
       { name: 'C. Elegans Pet', note: 'An installable Omarchy plugin', year: '2026', href: '/work/c-elegans-pet/' },
-      { name: 'Rust Web Browser', note: 'A browser engine built from scratch', year: '2026', href: '/work/rust-web-browser/' },
+      { name: 'Telos Genomics', note: 'Open computational genomics research', year: '2026', href: '/work/telos-genomics/' },
     ],
   },
 ];
