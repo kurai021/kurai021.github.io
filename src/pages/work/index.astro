@@ -19,8 +19,8 @@ const filters = [
   title="Work — Richard Armuelles"
   description="Selected software case studies and a deliberately edited set of fifteen artifacts across five chapters, from 2013 to the present."
 >
-  <main id="main">
-    <header class="page-head">
+  <main id="main" class="work-page">
+    <header class="page-head work-head">
       <div class="container page-head__inner">
         <p class="eyebrow">
           <span class="eyebrow__mark" aria-hidden="true"></span>
@@ -42,7 +42,7 @@ const filters = [
       </div>
     </header>
 
-    <section class="section work-section" aria-labelledby="work-list-title" data-work-explorer>
+    <section class="section work-section" aria-labelledby="work-list-title" data-work-explorer data-reveal>
       <div class="container">
         <div class="section-head">
           <span class="eyebrow"><span class="eyebrow__num">01</span> Case studies</span>
@@ -78,7 +78,7 @@ const filters = [
       </div>
     </section>
 
-    <section class="section section--line trail" id="trail" aria-labelledby="trail-title">
+    <section class="section section--line trail" id="trail" aria-labelledby="trail-title" data-reveal>
       <div class="container">
         <div class="section-head">
           <span class="eyebrow"><span class="eyebrow__num">02</span> Selected chapters</span>
@@ -103,7 +103,7 @@ const filters = [
           {trail.map((group) => {
             const era = eraById(group.eraId)!;
             return (
-              <details class="trail__group" open={group.eraId === '2026'} style={`--era: ${era.color}`}>
+              <details class="trail__group" data-reveal open={group.eraId === '2026'} style={`--era: ${era.color}`}>
                 <summary class="trail__summary">
                   <span class="trail__dot" aria-hidden="true"></span>
                   <span class="trail__years">{era.short}</span>
@@ -637,4 +637,346 @@ const filters = [
       padding: 0.75rem 0.95rem;
     }
   }
+
+  /* Throughline continuation — the index behaves like an exhibition, not a card catalog. */
+  .work-page {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .work-head {
+    min-height: clamp(500px, 68svh, 780px);
+    display: flex;
+    align-items: flex-end;
+    padding-block: clamp(4.5rem, 8vw, 7.5rem) clamp(3rem, 6vw, 5rem);
+  }
+
+  .work-head .page-head__grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(18rem, 0.6fr);
+    gap: clamp(2rem, 6vw, 7rem);
+  }
+
+  .work-head .page-head__title {
+    max-width: 9.5ch;
+    font-size: clamp(3.7rem, 2rem + 6.8vw, 8.5rem);
+    line-height: 0.86;
+    letter-spacing: -0.06em;
+  }
+
+  .work-head .page-head__lede {
+    max-width: 34rem;
+  }
+
+  .work-section {
+    padding-bottom: clamp(5rem, 9vw, 8rem);
+  }
+
+  .work-filter {
+    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .work-filter__group { gap: 0.5rem; }
+
+  .work-filter__btn {
+    min-height: 2.55rem;
+    padding-inline: 1rem;
+    border-color: var(--line-strong);
+    font-size: 0.77rem;
+    letter-spacing: 0.015em;
+  }
+
+  .work-grid {
+    column-gap: clamp(1.4rem, 3.2vw, 3.5rem);
+    row-gap: clamp(5rem, 10vw, 9rem);
+  }
+
+  .work-grid__item :global(.work-card__media) {
+    position: relative;
+    isolation: isolate;
+    background: #050706;
+  }
+
+  .work-grid__item :global(.work-card__media)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 28%, transparent);
+    pointer-events: none;
+    opacity: 0.55;
+    transition: opacity 0.35s ease, border-color 0.35s ease;
+  }
+
+  .work-grid__item :global(.work-card:hover .work-card__media)::after,
+  .work-grid__item :global(.work-card:focus-within .work-card__media)::after {
+    opacity: 1;
+  }
+
+  .work-grid__item :global(.work-card__body) {
+    gap: 0.8rem;
+    padding-top: clamp(1.25rem, 2vw, 1.8rem);
+  }
+
+  .work-grid__item :global(.work-card__meta) {
+    letter-spacing: 0.12em;
+    font-size: 0.6rem;
+  }
+
+  .work-grid__item :global(.work-card__title) {
+    font-size: clamp(2rem, 1.2rem + 2.2vw, 3.6rem);
+    line-height: 0.94;
+    letter-spacing: -0.045em;
+  }
+
+  .work-grid__item :global(.work-card__tagline) {
+    max-width: 48ch;
+    font-size: clamp(0.94rem, 0.9rem + 0.2vw, 1.04rem);
+    line-height: 1.62;
+  }
+
+  .work-grid__item :global(.work-card__stack) {
+    margin-top: 0.25rem;
+    opacity: 0.78;
+  }
+
+  .work-grid__item :global(.work-card__link) {
+    margin-top: 0.45rem;
+    color: var(--card-accent, var(--text));
+  }
+
+  .work-grid__item:first-child :global(.work-card__body) {
+    padding: clamp(1.5rem, 3vw, 3.5rem) clamp(1.25rem, 3.5vw, 4rem);
+  }
+
+  .work-grid__item:first-child :global(.work-card__title) {
+    font-size: clamp(2.5rem, 1.4rem + 3.2vw, 4.7rem);
+  }
+
+  .work-grid__item:nth-child(6) :global(.work-card__title) {
+    font-size: clamp(2.1rem, 1.2rem + 2.3vw, 3.8rem);
+  }
+
+  @supports (animation-timeline: view()) {
+    .work-grid__item :global(.work-card__image),
+    .work-grid__item :global(.work-card__video),
+    .work-grid__item :global(.work-card__type) {
+      animation: work-media-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+
+  .trail {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(50% 45% at 92% 8%, rgba(216, 255, 62, 0.045), transparent 72%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.012), transparent 35%);
+  }
+
+  .trail__aside-note {
+    border-top-color: var(--line-strong);
+  }
+
+  .trail__groups {
+    gap: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .trail__group,
+  .trail__group[open] {
+    position: relative;
+    border: 0;
+    border-bottom: 1px solid var(--line-strong);
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .trail__summary {
+    position: relative;
+    min-height: clamp(5.5rem, 11vw, 9rem);
+    gap: clamp(0.65rem, 2vw, 1.5rem);
+    padding: clamp(1.25rem, 3vw, 2.25rem) 0;
+  }
+
+  .trail__summary::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2px;
+    background: var(--era);
+    transform: scaleY(0.22);
+    transform-origin: center;
+    opacity: 0.5;
+    transition: transform 0.45s var(--ease), opacity 0.3s ease;
+  }
+
+  .trail__group[open] .trail__summary::before,
+  .trail__summary:hover::before {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+
+  .trail__dot { display: none; }
+
+  .trail__years {
+    min-width: clamp(5rem, 10vw, 8rem);
+    padding-left: clamp(0.85rem, 1.8vw, 1.4rem);
+    font-size: clamp(0.78rem, 0.7rem + 0.3vw, 0.95rem);
+    letter-spacing: 0.02em;
+  }
+
+  .trail__label {
+    font-size: clamp(1.5rem, 1rem + 1.8vw, 2.7rem);
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+    color: var(--text);
+  }
+
+  .trail__count {
+    font-size: 0.59rem;
+    letter-spacing: 0.1em;
+  }
+
+  .trail__chevron {
+    width: 10px;
+    height: 10px;
+  }
+
+  .trail__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    padding: 0 0 clamp(1.35rem, 3vw, 2.4rem) clamp(5.85rem, 11.8vw, 9.5rem);
+    border-top: 0;
+  }
+
+  .trail__item {
+    min-height: 6rem;
+    align-content: start;
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+    padding: 0.9rem 1rem 0.9rem 0;
+    border-bottom: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .trail__item-year {
+    padding: 0;
+    color: var(--era);
+    font-size: 0.62rem;
+  }
+
+  .trail__item-main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+
+  .trail__name {
+    font-size: clamp(0.82rem, 0.76rem + 0.2vw, 0.98rem);
+  }
+
+  .trail__note {
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  .trail__foot {
+    margin-top: 2rem;
+    color: var(--text-2);
+  }
+
+  @supports (animation-timeline: view()) {
+    .trail__label {
+      animation: trail-label-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+
+  @keyframes trail-label-drift {
+    from { transform: translateY(0.65rem); }
+    to { transform: translateY(-0.65rem); }
+  }
+
+  @media (max-width: 900px) {
+    .work-head {
+      min-height: 0;
+      padding-block: 4.5rem 3.5rem;
+    }
+
+    .work-head .page-head__grid { grid-template-columns: 1fr; }
+    .work-head .page-head__title { max-width: 11ch; }
+
+    .trail__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding-left: 5.5rem;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .work-head { padding-block: 3.5rem 2.5rem; }
+    .work-grid { row-gap: 3.5rem; }
+
+    .trail__summary {
+      min-height: 0;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.65rem;
+      padding: 1.15rem 0;
+    }
+
+    .trail__years {
+      min-width: 4.1rem;
+      padding-left: 0.8rem;
+      font-size: 0.7rem;
+    }
+
+    .trail__label {
+      flex: 1;
+      font-size: clamp(1.2rem, 1.05rem + 1vw, 1.65rem);
+    }
+
+    .trail__count {
+      order: 3;
+      flex-basis: calc(100% - 5rem);
+      margin-left: 5rem;
+    }
+
+    .trail__chevron { margin-left: auto; }
+
+    .trail__list {
+      grid-template-columns: 1fr;
+      padding: 0 0 1.35rem 5rem;
+    }
+
+    .trail__item {
+      min-height: 0;
+      padding: 0.75rem 0;
+    }
+
+    .work-grid__item:first-child :global(.work-card) {
+      grid-template-columns: 1fr;
+    }
+
+    .work-grid__item:first-child :global(.work-card__body) {
+      padding: 1.25rem 0;
+    }
+
+    .work-grid__item:first-child :global(.work-card__media) {
+      min-height: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work-grid__item :global(.work-card__image),
+    .work-grid__item :global(.work-card__video),
+    .work-grid__item :global(.work-card__type),
+    .trail__label {
+      animation: none !important;
+      transform: none !important;
+    }
+  }
+
 </style>
