@@ -75,7 +75,7 @@ export async function getSearchItems(): Promise<SearchItem[]> {
     subtitle: entry.data.description,
     href: `/journal/${entry.id}/`,
     group: 'Journal',
-    meta: entry.data.pubDate.toLocaleDateString('en', { year: 'numeric', month: 'short' }),
+    meta: entry.data.pubDate.toLocaleDateString('en', { timeZone: 'UTC', year: 'numeric', month: 'short' }),
     keywords: [entry.id.replace(/-/g, ' '), ...entry.data.tags].join(' '),
   }));
 
