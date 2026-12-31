@@ -22,6 +22,7 @@ const { Content } = await render(entry);
 const d = entry.data;
 const date = d.pubDate.toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' });
 const updated = d.updatedDate?.toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' });
+const updatedIso = d.updatedDate?.toISOString().slice(0, 10);
 const socialImage = cover?.src ?? '/og.png';
 ---
 
@@ -57,7 +58,7 @@ const socialImage = cover?.src ?? '/og.png';
             {updated && (
               <div>
                 <span>Updated</span>
-                <time datetime={d.updatedDate.toISOString().slice(0, 10)}>{updated}</time>
+                <time datetime={updatedIso}>{updated}</time>
               </div>
             )}
             <div>
