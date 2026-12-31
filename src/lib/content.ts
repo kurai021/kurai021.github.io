@@ -41,7 +41,7 @@ export async function getSearchItems(): Promise<SearchItem[]> {
     },
     {
       title: 'Work',
-      subtitle: 'Case studies and the public trail back to 2013.',
+      subtitle: 'Case studies and a short, selected journey through the work since 2013.',
       href: '/work/',
       group: 'Pages',
       keywords: 'projects evidence archive',
@@ -80,7 +80,7 @@ export async function getSearchItems(): Promise<SearchItem[]> {
     title: `${era.years} — ${era.label}`,
     subtitle: era.summary,
     href: '/#throughline',
-    group: 'Trail',
+    group: 'Journey',
     meta: 'Chapter',
     keywords: era.highlights.map((h) => h.name).join(' '),
   }));
