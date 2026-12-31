@@ -57,22 +57,49 @@
     journeyRoot?.style.setProperty('--journey-accent', eras[selected]?.color ?? '#ff8b52');
 
     let chapterObserver: IntersectionObserver | undefined;
-    if (scrollStory && 'IntersectionObserver' in window) {
+    let chapterFrame = 0;
+    let chapterUpdateHandler: (() => void) | undefined;
+    if (scrollStory) {
       const chapters = [...document.querySelectorAll<HTMLElement>('[data-journey-step]')];
-      chapterObserver = new IntersectionObserver(
-        (entries) => {
-          const current = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-          const index = Number((current?.target as HTMLElement | undefined)?.dataset.journeyIndex);
-          if (Number.isInteger(index) && index >= 0 && index < eras.length) {
-            selected = index;
-            journeyRoot?.style.setProperty('--journey-accent', eras[index].color);
+
+      // Compare every chapter against one stable viewport line. Observer
+      // callbacks contain only changed entries, which can skip intermediate
+      // chapters when their intersection ratios are similar.
+      const updateActiveChapter = () => {
+        chapterFrame = 0;
+        const activationLine = window.innerHeight * 0.5;
+        let closestIndex = -1;
+        let closestDistance = Number.POSITIVE_INFINITY;
+
+        for (const chapter of chapters) {
+          const rect = chapter.getBoundingClientRect();
+          const distance = Math.abs(rect.top + rect.height * 0.5 - activationLine);
+          if (distance < closestDistance) {
+            closestDistance = distance;
+            closestIndex = Number(chapter.dataset.journeyIndex);
           }
-        },
-        { rootMargin: '-38% 0px -38% 0px', threshold: [0, 0.25, 0.5, 0.75] },
+        }
+
+        if (Number.isInteger(closestIndex) && closestIndex >= 0 && closestIndex < eras.length) {
+          if (selected !== closestIndex) selected = closestIndex;
+          journeyRoot?.style.setProperty('--journey-accent', eras[closestIndex].color);
+        }
+      };
+
+      const scheduleChapterUpdate = () => {
+        if (chapterFrame) return;
+        chapterFrame = requestAnimationFrame(updateActiveChapter);
+      };
+      chapterUpdateHandler = scheduleChapterUpdate;
+
+      chapterObserver = new IntersectionObserver(
+        scheduleChapterUpdate,
+        { rootMargin: '-1px 0px -1px 0px', threshold: 0 },
       );
       chapters.forEach((chapter) => chapterObserver?.observe(chapter));
+      window.addEventListener('scroll', scheduleChapterUpdate, { passive: true });
+      window.addEventListener('resize', scheduleChapterUpdate);
+      scheduleChapterUpdate();
     }
 
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -360,6 +387,11 @@
       ro.disconnect();
       io?.disconnect();
       chapterObserver?.disconnect();
+      if (chapterFrame) cancelAnimationFrame(chapterFrame);
+      if (chapterUpdateHandler) {
+        window.removeEventListener('scroll', chapterUpdateHandler);
+        window.removeEventListener('resize', chapterUpdateHandler);
+      }
       document.removeEventListener('visibilitychange', onVisibilityChange);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerleave', onPointerLeave);
