@@ -23,17 +23,17 @@ export function getJournalCover(entry: JournalEntry): JournalCover | null {
   if (entry.data.cover) return entry.data.cover;
 
   const body = entry.body ?? '';
-  const markdownImage = body.match(/!\\[([^\\]]*)\\]\\(\\s*(?:<([^>]+)>|([^\\s)]+))/);
-  const htmlImage = body.match(/<img\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/i);
+  const markdownImage = body.match(/!\[([^\]]*)\]\(\s*(?:<([^>]+)>|([^\s)]+))/);
+  const htmlImage = body.match(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/i);
 
   const src = markdownImage?.[2] ?? markdownImage?.[3] ?? htmlImage?.[1];
-  if (!src || (!src.startsWith('/') && !/^https?:\\/\\//i.test(src))) return null;
+  if (!src || (!src.startsWith('/') && !/^https?:\/\//i.test(src))) return null;
 
   const alt = markdownImage?.[1]?.trim() || entry.data.title;
   return { src, alt, position: 'center' };
 }
 
 export function getReadingTime(entry: JournalEntry): number {
-  const words = (entry.body ?? '').trim().split(/\\s+/).filter(Boolean).length;
+  const words = (entry.body ?? '').trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 220));
 }
