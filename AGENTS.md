@@ -16,7 +16,7 @@ This document is a living brief, not a final specification. Some decisions are i
 - The site should feel authored and sophisticated, not like a generic agency template.
 - A conventional, readable vertical page structure is acceptable. Do not assume horizontal scrolling is required to make the site interesting.
 - The development journey should be central, backed by real GitHub evidence. Never invent dates, achievements, users, metrics, clients or experience.
-- A journal is deferred until real writing exists; do not ship placeholder articles. Work with substantive real content should use Markdown content files.
+- Journal is a permanent personal-publication space. Keep it available even when empty; never seed it with placeholder articles. Entries are authored as Markdown in the Astro content collection.
 - Astro is the content and page foundation. Svelte should be used wherever interactive components genuinely benefit from it; do not impose a rule that limits Svelte to a tiny number of isolated widgets.
 - The site should remain useful and navigable when optional client-side experiences are unavailable.
 
@@ -73,7 +73,7 @@ v2 structure:
 - **Work case studies** — clear ownership, role, context, technologies, honest status and real media.
 - **Machine** — dedicated page for the opt-in Linux machine.
 - **About** — what the owner can bring to a next project, practical capabilities with evidence links, stack, principles, talks and contact.
-- **Journal** — deferred; return only when genuine articles exist.
+- **Journal** — permanent Markdown publication for notes, essays and field observations; an empty state is intentional until the first real entry exists.
 
 Avoid adding sections just to fill a menu.
 
@@ -129,7 +129,7 @@ The branch `redesign/astro-svelte` now holds the second experimental version, **
 - `/machine/` — dedicated page for the live Linux machine.
 - `/about/` — practical capabilities with evidence links ("What can I bring to your next software project?"), stack, four principles, talks, contact.
 - `/404.html`.
-- Journal, RSS and placeholder entries were removed: there was no real writing behind them.
+- Journal was not present in the first Throughline pass; it is now part of the information architecture and must remain editorially distinct from Work.
 
 ### Signature experiences
 
@@ -156,7 +156,7 @@ The branch `redesign/astro-svelte` now holds the second experimental version, **
 
 - No AI chatbot or AI site assistant.
 - No WebGL or 3D scene (canvas 2D + SVG only).
-- No journal/RSS until real writing exists.
+- No comments, RSS or server-side publishing yet. Comments would require a server-capable deployment plus authentication and database configuration.
 - No analytics, CMS, comments, newsletter, search backend, or deployment workflow.
 - No merge into `master`, publish, or production cutover.
 
@@ -164,7 +164,7 @@ The branch `redesign/astro-svelte` now holds the second experimental version, **
 
 - Is **Throughline** the direction to commit to and refine? Does the live Linux machine earn its place, or should it be simplified/framed differently?
 - Replace or expand the public trail when repositories change; decide whether more case studies (e.g. HANJI legacy MDWriter history) deserve dedicated treatment.
-- A journal can return only when genuine articles exist.
+- Journal entries must always be genuine writing; the empty state is preferable to seeded or fabricated posts.
 - Consider a curated-content AI assistant only if it answers strictly from verified site content and adds real value; not approved.
 - Consider WebGL/generative evolution of Throughline; current canvas 2D implementation should stay performant and accessible first.
 - Add sitemap, robots, JSON-LD, per-project OG images, an npm script for OG generation, and CI (build + link/a11y checks).
@@ -177,7 +177,7 @@ The branch `redesign/astro-svelte` now holds the second experimental version, **
 
 Done:
 - Replaced v1 art direction, hero and project plates with Throughline, real media, six case studies and the public trail.
-- Removed journal/RSS/placeholder content and fabricated-feeling demos.
+- Kept the Journal collection empty rather than manufacturing writing; its index and article template are generated from Markdown.
 - Implemented and verified the opt-in v86 Linux machine, Work filter, command palette, reduced-motion and no-JS fallbacks.
 - Production build (11 pages), route sweep at desktop/mobile, axe-core 0 violations across all routes at 1280 and 390 px, keyboard/link checks and README/AGENTS documentation.
 - v2 committed on `redesign/astro-svelte`.
