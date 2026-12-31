@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import WorkCard from '../../components/WorkCard.astro';
 import { getWorkCards } from '../../lib/content';
 import { capabilities } from '../../lib/site';
-import { eras, eraById, trail } from '../../data/journey';
+import { eraById, trail } from '../../data/journey';
 import { pad } from '../../lib/format';
 
 const work = await getWorkCards();
