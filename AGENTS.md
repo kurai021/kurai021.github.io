@@ -157,7 +157,7 @@ The branch `redesign/astro-svelte` now holds the second experimental version, **
 - No AI chatbot or AI site assistant.
 - No WebGL or 3D scene (canvas 2D + SVG only).
 - No comments, RSS or server-side publishing yet. Comments would require a server-capable deployment plus authentication and database configuration.
-- No analytics, CMS, comments, newsletter, search backend, or deployment workflow.
+- No analytics, CMS, newsletter, search backend, or deployment workflow.
 - No merge into `master`, publish, or production cutover.
 
 ## Open questions and future ideas (not approved)
