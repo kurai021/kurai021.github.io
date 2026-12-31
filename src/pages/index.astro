@@ -365,14 +365,39 @@ const featured = featuredSlugs
   }
 
   .journey {
+    --journey-accent: #ff8b52;
     position: relative;
     isolation: isolate;
     overflow: clip;
     padding: clamp(6rem, 11vw, 11rem) 0 clamp(6rem, 10vw, 9rem);
     background:
-      radial-gradient(50% 44% at 4% 12%, rgba(77, 216, 240, 0.045), transparent 75%),
+      radial-gradient(50% 44% at 4% 12%, rgba(77, 216, 240, 0.035), transparent 75%),
       linear-gradient(180deg, #090d0b 0%, #070908 58%, #090b0a 100%);
     border-top: 1px solid var(--line);
+  }
+
+  .journey::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -12% -8%;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        ellipse 58% 48% at 24% 42%,
+        color-mix(in srgb, var(--journey-accent) 22%, transparent) 0%,
+        color-mix(in srgb, var(--journey-accent) 10%, transparent) 42%,
+        transparent 76%
+      ),
+      radial-gradient(
+        ellipse 36% 34% at 78% 68%,
+        color-mix(in srgb, var(--journey-accent) 9%, transparent) 0%,
+        transparent 78%
+      );
+    filter: blur(72px);
+    opacity: 0.9;
+    transform: translate3d(0, 0, 0);
+    transition: background 1.35s ease, opacity 1.35s ease;
   }
 
   .journey__heading {
@@ -729,7 +754,7 @@ const featured = featuredSlugs
 
   .detour-stage {
     position: relative;
-    height: 158svh;
+    height: 136svh;
     background: var(--bg);
     view-timeline-name: --detour-progress;
     view-timeline-axis: block;
@@ -741,7 +766,7 @@ const featured = featuredSlugs
     display: flex;
     align-items: center;
     height: calc(100svh - var(--header-h));
-    min-height: 520px;
+    min-height: 0;
     overflow: hidden;
     isolation: isolate;
     background: var(--accent);
@@ -942,20 +967,20 @@ const featured = featuredSlugs
     .detour__wipe {
       animation: detour-wipe linear both;
       animation-timeline: --detour-progress;
-      animation-range: cover 42% cover 66%;
+      animation-range: cover 38% cover 90%;
     }
 
     .detour__inner,
     .detour__footnote {
       animation: detour-copy-out linear both;
       animation-timeline: --detour-progress;
-      animation-range: cover 44% cover 66%;
+      animation-range: cover 39% cover 61%;
     }
 
     .detour__shape--disc {
       animation: detour-disc linear both;
       animation-timeline: --detour-progress;
-      animation-range: cover 34% cover 74%;
+      animation-range: cover 30% cover 92%;
     }
 
     .detour__shape--ring {
@@ -1335,7 +1360,7 @@ const featured = featuredSlugs
     }
 
     .detour-stage {
-      height: 158svh;
+      height: 136svh;
     }
 
     .detour {
