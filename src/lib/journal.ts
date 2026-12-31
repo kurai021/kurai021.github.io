@@ -15,7 +15,7 @@ export async function getJournalEntries(): Promise<JournalEntry[]> {
 
 /**
  * Prefer an explicitly art-directed cover. When it is omitted, use the first
- * root-relative or remote Markdown image so a post can supply its own card art.
+ * root-relative Markdown image so a post can supply its own card art.
  * Relative asset paths are intentionally not guessed: place shared images in
  * public/media/journal and reference them with a leading slash.
  */
@@ -26,7 +26,7 @@ export function getJournalCover(entry: JournalEntry): JournalCover | null {
   const image = body.match(/!\[([^\]]*)\]\(\s*(?:<([^>]+)>|([^\s)]+))|<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/i);
 
   const src = image?.[2] ?? image?.[3] ?? image?.[4];
-  if (!src || (!src.startsWith('/') && !/^https?:\/\//i.test(src))) return null;
+  if (!src || !src.startsWith('/')) return null;
 
   const alt = image?.[1]?.trim() || entry.data.title;
   return { src, alt, position: 'center' };
