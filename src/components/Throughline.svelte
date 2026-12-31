@@ -53,6 +53,9 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const journeyRoot = scrollStory ? stage.closest<HTMLElement>('.journey') : null;
+    journeyRoot?.style.setProperty('--journey-accent', eras[selected]?.color ?? '#ff8b52');
+
     let chapterObserver: IntersectionObserver | undefined;
     if (scrollStory && 'IntersectionObserver' in window) {
       const chapters = [...document.querySelectorAll<HTMLElement>('[data-journey-step]')];
@@ -62,7 +65,10 @@
             .filter((entry) => entry.isIntersecting)
             .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
           const index = Number((current?.target as HTMLElement | undefined)?.dataset.journeyIndex);
-          if (Number.isInteger(index) && index >= 0 && index < eras.length) selected = index;
+          if (Number.isInteger(index) && index >= 0 && index < eras.length) {
+            selected = index;
+            journeyRoot?.style.setProperty('--journey-accent', eras[index].color);
+          }
         },
         { rootMargin: '-38% 0px -38% 0px', threshold: [0, 0.25, 0.5, 0.75] },
       );
