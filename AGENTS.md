@@ -2,187 +2,145 @@
 
 ## Project
 
-This repository contains the personal website of an independent software developer and product builder. The current site is an older portfolio being replaced gradually. Work on this branch is a fresh Astro + Svelte foundation; do not treat the existing visual design as a source of truth.
+This repository is the personal website of an independent software developer and product builder. The active redesign branch is `redesign/astro-svelte`; do not merge it into `master` or publish/cut over production unless the owner explicitly asks.
 
-The site should eventually work as a professional portfolio, a personal publication, and a place for selected experiments. It should communicate that its owner builds products and software systems, explores technology, and writes about ideas and work.
+The current redesign is called **Throughline**. It is an interactive portfolio and a place for selected experiments and writing. The website should demonstrate product thinking and software craft through real work and purposeful interaction—not read like a conventional developer résumé, generic agency template, or blog that repeats the same personal positioning.
 
-This document is a living brief, not a final specification. Some decisions are intentionally open. Do not turn suggestions or exploratory references into permanent requirements without discussion.
+This is a living record of confirmed decisions and current implementation. Keep confirmed choices distinct from ideas that have not been approved.
 
-## Agreed direction
+## Confirmed direction
 
-- Overall direction: **interactive software-product experience** — the site itself demonstrates software craft through discovery and interaction, while remaining a serious portfolio backed by honest evidence.
-- v1's "Ink & Signal" editorial/specimen-cabinet direction was rejected by the owner as too journal-like and self-descriptive. v2 is **Throughline**.
-- Visual ambition: **wild** in art direction and execution, not in usability. Distinctive enough to submit to Awwwards with pride, never a generic developer portfolio.
-- The site should feel authored and sophisticated, not like a generic agency template.
-- A conventional, readable vertical page structure is acceptable. Do not assume horizontal scrolling is required to make the site interesting.
-- The development journey should be central, backed by real GitHub evidence. Never invent dates, achievements, users, metrics, clients or experience.
-- Journal is a permanent personal-publication space. Keep it available even when empty; never seed it with placeholder articles. Entries are authored as Markdown in the Astro content collection.
-- Astro is the content and page foundation. Svelte should be used wherever interactive components genuinely benefit from it; do not impose a rule that limits Svelte to a tiny number of isolated widgets.
-- The site should remain useful and navigable when optional client-side experiences are unavailable.
+- **Throughline** is the current visual and interaction direction. The owner has reviewed the current local version and is happy with it for now. Treat it as the accepted working direction, while allowing future refinement when explicitly requested.
+- The ambition is an authored, memorable software-product experience. Art direction and interaction can be expressive; usability, accessibility, performance and clarity remain non-negotiable.
+- The site should foreground real products, experiments and durable artifacts. Never invent dates, achievements, users, metrics, clients, testimonials, outcomes or project status.
+- The professional positioning is **independent software developer / product builder**, with full-stack experience and an interest in carrying ideas into working products.
+- The site is English-language.
+- The owner prefers focused, intentional changes. When asked to adjust one part, do not opportunistically redesign unrelated sections.
 
-## Positioning and content context
+## Visual system
 
-The owner's professional identity has evolved beyond the earlier UI/UX designer label. The current direction is an independent software developer / product builder with full-stack experience and an interest in carrying ideas into working products.
+- Concept: **Throughline** — a dark, interactive digital environment, not a specimen cabinet or conventional editorial template.
+- Core palette: carbon `#070908`, warm off-white `#f1f3e9`, electric lime `#d8ff3e`; the five journey eras use distinct tangerine, gold, violet, cyan and lime accents.
+- Self-hosted variable fonts via Fontsource: Bricolage Grotesque for display, Instrument Sans for body/UI, JetBrains Mono for labels and code.
+- No forced portrait photography. Identity is carried by typography, the brand mark and the visual language.
+- Global tokens, typography, prose, reveal and reduced-motion rules live in `src/styles/global.css`.
+- Avoid generic gradients, glassmorphism, fake OS desktops, decorative terminal clutter, dashboard-like card grids and animation without a purpose.
 
-The site should foreground owned work and durable artifacts, while being honest about project status and the owner's contribution.
+## Information architecture
 
-Relevant work that may be presented over time:
-- **HANJI** — a Markdown writing application; a substantial product combining product thinking, interface design, desktop integration, engineering, packaging, and distribution.
-- **Telos Genomics** — research and proof-of-concept work involving genomic data processing and analysis. Present as research/experimentation where appropriate, not as a mature commercial product.
-- **Palm Blasters** — an independent game project and deployment experiment.
-- Earlier client collaborations may appear as selected past work when there is enough reliable context. Do not imply that old client websites are still live, unchanged, or under the owner's control.
+Current routes and intent:
 
-Do not invent project outcomes, metrics, client relationships, testimonials, or current product status. Ask for evidence when a case study needs details that are not in the repository or supplied context.
+- `/` — Throughline hero, selected work, capabilities, journey teaser and contact.
+- `/work/` — case-study index and grouped public project trail.
+- `/work/[slug]/` — individual case studies.
+- `/about/` — practical capabilities, stack, principles, talks and contact.
+- `/journal/` and `/journal/[slug]/` — permanent Markdown publication for notes and essays.
+- `/machine/` — dedicated page for the opt-in Linux machine.
+- `/404.html` — not-found page.
 
-## Visual exploration: constraints
+The Journal is a permanent part of the site and remains separate in purpose from Work. It is file-based Markdown; do not add a CMS, database or server dependency without an explicit decision.
 
-Avoid:
-- Brutalism as a default aesthetic.
-- Childish or amateur-looking "hand-crafted" styling.
-- Y2K / retrofuturist nostalgia as the dominant visual language.
-- Oversized typography without a strong editorial or conceptual reason.
-- Generic developer-portfolio conventions and interchangeable template layouts.
-- Decorative effects that obscure content, navigation, or hierarchy.
-- A forced personal headshot. The owner does not want the design to depend on professional portrait photography.
+## Home and navigation constraints
 
-Explore:
-- Darker visual environments and confident, high-contrast palettes.
-- Strong accent colors, including neon or highly saturated tones, when art-directed with restraint.
-- WebGL / 3D / generative visuals.
-- Motion design, parallax, depth, and meaningful transitions.
-- Experimental editorial composition and carefully chosen typography.
-- Technical visual language where it supports the story: data, systems, terminal interfaces, and interactive tools.
+- The owner has reviewed Home locally and currently likes it. Do not change the Home composition, hero, section order, interactions or visual treatment unless the owner requests a specific change.
+- The selected Home projects were deliberately updated to feature HANJI, Telos Genomics, Palm Blasters and C. Elegans Pet. Do not reintroduce Rust Web Browser as a featured project without being asked.
+- Do not reintroduce the removed black gap/overlay: the empty space was caused by the `detour-wipe` background in combination with `site-footer`'s top margin. Removing those properties resolved it.
+- The Machine page/section is intentionally left alone for now. Do not redesign or expand it based on speculative ideas.
 
-These are areas to investigate, not a requirement to use every technique. The exact art direction, palette, typography, imagery, and motion system remain open.
+## Journey and project selections
 
-## Interaction and technology ideas
+The journey data is maintained in `src/data/journey.ts`. The five eras and their project selections are intentional; keep the selections and copy evidence-based.
 
-Potential experiments include:
-- A WebGL or generative visual identity that acts as a recognizable signature.
-- An optional Linux-like terminal experience, potentially powered by WebAssembly. Any real emulated environment must be sandboxed, resource-limited, and treated as an enhancement rather than the only navigation path.
-- An AI-powered way to explore the owner's projects and writing. It must answer from curated, verifiable site content and should not become a generic chatbot added for novelty.
-- Scroll-based motion, parallax, cursor-reactive elements, and project-specific interactive experiences.
+Current confirmed chapter content:
 
-Do not implement these simply because they are technically possible. Each interaction needs a clear purpose and a graceful fallback. Prefer one memorable, well-executed signature experience over many shallow effects.
+1. **Make the browser do something unexpected**
+   - TMGC-JS — “A Tamagotchi for Firefox OS”.
+   - Palm Blasters — webcam-controlled arcade game, Node Knockout 2013.
+   - FLISoL Workshop — Firefox OS and emerging Web APIs (2015).
+   - The chapter describes experiments that pushed the browser beyond static pages and shared the possibilities of the open web.
+2. **Move from experiments to products**
+   - Animebot — community bot built for Amino (2018–22).
+   - Yummyfind — recipe discovery and food recognition (2018–21).
+   - LCD Lab Auction House — Solana storefront and auction for Stone Heads (2022), connected to Leo Caillard's work.
+   - This chapter focuses on building for people and communities, not just technical experiments.
+3. **Own more of the path from idea to release**
+   - HANJI, C. Elegans Pet and Telos Genomics.
+   - Telos Genomics replaces Rust Web Browser in this chapter's selection and has its own case study. It is research/proof-of-concept work, not a validated commercial or clinical product.
 
-## Information architecture direction
+The chapter metadata currently labels the first era 2013–14 even though the FLISoL workshop entry is from 2015. This was left unchanged when the entry was added; do not silently change the range. Raise it only if a later edit makes chronology a specific concern.
 
-v2 structure:
-- **Home** — interactive introduction (Throughline hero plus the real Linux machine), selected evidence, capabilities, trail teaser and contact.
-- **Work** — filterable six-project case-study index plus the grouped public trail archive.
-- **Work case studies** — clear ownership, role, context, technologies, honest status and real media.
-- **Machine** — dedicated page for the opt-in Linux machine.
-- **About** — what the owner can bring to a next project, practical capabilities with evidence links, stack, principles, talks and contact.
-- **Journal** — permanent Markdown publication for notes, essays and field observations; an empty state is intentional until the first real entry exists.
+The public trail is compiled from public GitHub repository metadata. Telos Genomics is not part of that public GitHub trail and is explicitly presented separately. Do not infer dates or outcomes beyond available evidence.
 
-Avoid adding sections just to fill a menu.
+## Work and evidence
+
+The six case studies currently cover:
+
+- **HANJI** — local-first Markdown writing application; Tauri 2, Svelte 5, CodeMirror 6, TypeScript and Rust; Linux-first.
+- **C. Elegans Pet** — Omarchy/Linux plugin based on the C. elegans connectome.
+- **Palm Blasters** — webcam/hand-tracking arcade game, originally a Node Knockout 2013 project and rebuilt in 2026.
+- **Rust Web Browser** — experimental browser project; do not present it as a finished or usable browser.
+- **Telos Genomics** — open research and proof-of-concept work exploring structural signals in viral evolution. Be explicit about limitations; do not claim prospective validation, clinical utility, regulatory approval or demonstrated forecasting performance.
+- **Celeste for Omalauncher** — C renderer writing a 128×128 character grid, drawn by an OWL app without a webview.
+
+Use repository files, release artifacts, public project pages and supplied evidence as the source of truth. When a case study needs facts that are not available, ask rather than fabricate.
+
+## Journal
+
+- Entries live in `src/content/journal/*.md`; images live under `public/media/journal/`.
+- The collection is static and file-based: no CMS, database, comments backend or publishing service.
+- Three initial example/demo entries were added during the redesign: “Notes from the In-Between”, “A Field Guide to Small Tools” and “The Shape of a Long Walk”. Treat them as authored site content, not as a reason to populate the Journal with filler.
+- Frontmatter schema and cover precedence are documented in `README.md`. Keep entries genuine; never manufacture personal experiences or claims.
+- Comments from the previous blog were deliberately deferred. Porting them would require a server-capable deployment, authentication and a database; the old implementation also exposed commenter email addresses and needs a privacy/security review before reuse.
+
+## Interactive experiences
+
+- `Throughline.svelte` + `src/lib/throughline.ts`: Home hero canvas with flowing strands across five journey eras. Era selection changes palette/flow parameters; pointer proximity bends the field; pause/play; pauses off-screen and when the tab is hidden; DPR capped at 2; reduced-motion starts static; build-time SVG fallback.
+- `LinuxMachine.svelte`: opt-in x86 Linux guest using v86/WebAssembly and a Buildroot image. Headless serial-console interface, no network adapter, 32 MB guest RAM, runtime assets loaded only after Boot, accessible command input, history and guide commands, Restart/Stop, timeout and static transcript fallback. This is an existing experiment, not a mandate to add more emulation features.
+- `CommandIndex.svelte`: global ⌘/Ctrl+K palette for pages, case studies, eras and public trail entries.
+- `ProjectVideo.svelte`: authentic Palm Blasters gameplay capture, with reduced-motion-aware playback and controls.
+- `LocalTime.svelte`: Panamá local time with static fallback.
+- Work capability filter: progressive enhancement; all case studies remain available without JavaScript.
+- Mobile navigation uses native `<details>`/`<summary>`.
+
+Do not add AI, WebGL/3D, emulated systems, new animation libraries or other large dependencies merely because they are technically possible. Each proposed experience needs a clear user purpose, a graceful fallback and explicit approval before implementation.
 
 ## Technical foundation
 
-- Astro is the primary framework for routing, static rendering, and content.
-- Svelte 5 is integrated and available for interactive UI and richer experiences.
-- Prefer static output and progressive enhancement unless a real requirement justifies server rendering or a backend.
-- Keep content in Markdown where practical, with schemas for frontmatter.
-- Keep dependencies purposeful. Do not add a 3D, animation, AI, or terminal library before a concrete implementation is approved.
-- Keep components small and composable. Use Astro components for static structure and Svelte for stateful/interactive experiences.
-- Avoid shipping large client bundles for effects that CSS or static markup can handle.
-- Treat mobile as a first-class experience, not a compressed desktop version.
+- Astro is the routing, content and static-rendering foundation.
+- Svelte 5 is used for stateful, interactive experiences.
+- TypeScript; static output by default.
+- Prefer Markdown content collections for authored material.
+- Keep dependencies purposeful and client bundles small.
+- Mobile is a first-class experience, not a compressed desktop layout.
+- Essential content and navigation must remain available without client-side JavaScript.
 
-## Quality bar
+## Accessibility and quality
 
-- Semantic HTML, keyboard accessibility, visible focus, and meaningful labels.
-- Respect `prefers-reduced-motion`; provide reduced-motion behavior for motion-heavy experiences.
-- Maintain readable contrast and comfortable article typography.
-- Optimize loading, rendering, and interaction performance, especially on mobile and lower-powered devices.
+- Semantic HTML, keyboard access, visible focus, labelled controls and readable contrast.
+- Respect `prefers-reduced-motion` and provide reduced-motion behavior for motion-heavy experiences.
+- Optimize loading and interaction performance, especially on mobile and lower-powered devices.
 - Avoid layout shifts and unnecessary JavaScript.
-- Provide fallbacks for WebGL, canvas, animation, and other optional browser capabilities.
-- Keep essential content and navigation available without client-side JavaScript.
-- Verify production builds after meaningful changes. Do not claim a check passed unless it was actually run.
+- Provide fallbacks for canvas and other optional browser capabilities.
+- Re-run relevant checks after behavior changes. Never claim a build, test or browser check passed unless it was actually run.
+
+## Deliberately deferred / not approved
+
+- AI assistant or chatbot.
+- WebGL/3D replacement for the current canvas hero.
+- Journal comments, RSS, server-side publishing or migration of old comments.
+- Analytics, CMS, newsletter or search backend.
+- Deployment workflow, production cutover and merge into `master`.
+- A larger WASM/Linux terminal experience or additional guest capabilities beyond the current opt-in machine.
+- Real-device, Safari and Firefox verification remains a future task.
+
+These are possibilities, not roadmap commitments. Do not implement them without an explicit request.
 
 ## Working method
 
 1. Read this file and inspect the existing implementation before changing architecture or conventions.
-2. Work incrementally. The first experimental version is built; treat its art direction and interaction choices as a reviewed proposal, not as immutable requirements.
-3. When a decision is unresolved, present a small number of evidence-based alternatives rather than silently choosing a permanent direction.
-4. Distinguish confirmed decisions from hypotheses and experiments in documentation and code comments.
-5. Keep this document updated when the owner explicitly confirms a meaningful direction or constraint. Do not fill it with every temporary idea.
-6. Prefer small, reviewable commits with descriptive messages.
-7. Do not merge this redesign branch into `master` unless explicitly asked.
-
-## Implemented in v2 (experimental — open to revision)
-
-The branch `redesign/astro-svelte` now holds the second experimental version, **Throughline**, which supersedes v1 "Ink & Signal" (committed as `cbeeea8`). Everything below is implemented but not permanently locked.
-
-### Art direction — "Throughline"
-
-- Dark carbon ground (`#070908`), warm off-white type (`#f1f3e9`), electric-lime primary accent (`#d8ff3e`), with per-era accents (tangerine, gold, violet/spring, cyan, lime) used in the hero and trail.
-- Interactive digital-product / experimental environment language rather than a specimen cabinet or editorial publication. Avoid generic gradients, glassmorphism, fake OS desktops, endless terminal decoration, dashboards of cards and purposeless animation.
-- Self-hosted fonts via Fontsource: **Bricolage Grotesque Variable** (display), **Instrument Sans Variable** (body/UI), **JetBrains Mono Variable** (labels/code).
-- No portrait photography; identity is carried by type, the `BrandMark.astro` mark and the hero flow.
-- Tokens, prose, utilities, reveal and reduced-motion rules live in `src/styles/global.css`.
-
-### Pages and routes
-
-- `/` — Throughline hero, four selected case studies, capabilities, the live Linux machine section, trail CTA, contact footer.
-- `/work/` — JS-enhanced capability filter over six case studies, plus the grouped 39-item public trail archive.
-- `/work/[slug]/` — case study hero, real cover media, sticky facts, Markdown prose, next-project band.
-- `/machine/` — dedicated page for the live Linux machine.
-- `/about/` — practical capabilities with evidence links ("What can I bring to your next software project?"), stack, four principles, talks, contact.
-- `/404.html`.
-- Journal was not present in the first Throughline pass; it is now part of the information architecture and must remain editorially distinct from Work.
-
-### Signature experiences
-
-- `Throughline.svelte` + `src/lib/throughline.ts` — home hero canvas of flowing strands across five GitHub-evidenced eras (2013–14, 2015–17, 2018–20, 2023–24, 2026). Era tabs tween palette/flow parameters; pointer proximity bends the field; pause/play; pauses off-screen and when hidden; DPR capped at 2; static start under reduced-motion; build-time SVG fallback. Not based on connected nodes and not tied to one project.
-- `LinuxMachine.svelte` — opt-in **genuine** x86 Linux guest (Buildroot, kernel 2.6.34.14) via v86 (WebAssembly, BSD-2-Clause). Headless serial-console mode (no VGA output shown); stamped ~8.15 MB runtime under `public/machine/` loaded only after the visitor presses Boot; 32 MB guest RAM; no network adapter; own accessible `<input>` sends commands via `serial0_send`; serial text filtered of ANSI/control codes into a styled `<pre>`; command history and guide chips; Restart/Stop; 30 s boot timeout; static transcript fallback. Known compromises: serial console only, x86 emulation can be slow on phones, needs a keyboard for input, headless Chrome verified only.
-
-### Supporting interactions
-
-- `CommandIndex.svelte` — global ⌘/Ctrl+K palette searching pages, case studies, eras and all 39 trail entries from build-time data; keyboard navigation; no AI chatbot.
-- `ProjectVideo.svelte` — real Palm Blasters gameplay capture (webm/mp4 + poster) with muted loop only when motion is allowed and a pause/play toggle; native controls and no autoplay under reduced motion.
-- `WorkCard.astro` — real image/video covers or explicit typographic covers when no authentic visual exists.
-- `/work/` capability filter — inline progressive-enhancement script with `aria-pressed` and polite count; hidden without JS.
-- `LocalTime.svelte` — Panamá local time in footer/About with static fallback.
-- Mobile navigation is a native `<details>`/`<summary>` drawer so it works without JS.
-
-### Content and evidence
-
-- Six real case studies in `src/content/work/`: HANJI, C. Elegans Pet, Palm Blasters, Rust Web Browser, Telos Genomics, Celeste for Omalauncher. All facts come from public repos, release pages, live sites and real media; HANJI's 2026 rewrite is 368 commits on the legacy MDWriter codebase, release `26.12.2`; C. Elegans Pet uses the real `preview.png` and open-source plugin framing; Palm Blasters uses the real GIF re-encoded; Rust Web Browser and Celeste use typographic covers rather than fabricated screenshots.
-- `src/data/journey.ts` — five journey eras and 39 grouped public trail entries compiled from GitHub repository metadata (as of December 2026). Telos Genomics is explicitly noted as research outside the public GitHub trail.
-- Real media in `public/media/`; social card `public/og.png` (1200×630) with reproducible v2 source `design/og-card.html`; favicon `public/favicon.svg`.
-- Schema lives in `src/content.config.ts`; authoring fields are documented in `README.md`.
-
-### Deliberately not in v2
-
-- No AI chatbot or AI site assistant.
-- No WebGL or 3D scene (canvas 2D + SVG only).
-- No comments, RSS or server-side publishing yet. Comments would require a server-capable deployment plus authentication and database configuration.
-- No analytics, CMS, newsletter, search backend, or deployment workflow.
-- No merge into `master`, publish, or production cutover.
-
-## Open questions and future ideas (not approved)
-
-- Is **Throughline** the direction to commit to and refine? Does the live Linux machine earn its place, or should it be simplified/framed differently?
-- Replace or expand the public trail when repositories change; decide whether more case studies (e.g. HANJI legacy MDWriter history) deserve dedicated treatment.
-- Journal entries must always be genuine writing; the empty state is preferable to seeded or fabricated posts.
-- Consider a curated-content AI assistant only if it answers strictly from verified site content and adds real value; not approved.
-- Consider WebGL/generative evolution of Throughline; current canvas 2D implementation should stay performant and accessible first.
-- Add sitemap, robots, JSON-LD, per-project OG images, an npm script for OG generation, and CI (build + link/a11y checks).
-- Verify the machine on real mobile devices and in Firefox/Safari; decide whether a VGA view or curated guest image is worthwhile.
-- Deployment workflow and production cutover remain undecided.
-
-## Current phase
-
-**Phase 2 — v2 "Throughline" built and verified in headless Chrome (awaiting owner review).**
-
-Done:
-- Replaced v1 art direction, hero and project plates with Throughline, real media, six case studies and the public trail.
-- Kept the Journal collection empty rather than manufacturing writing; its index and article template are generated from Markdown.
-- Implemented and verified the opt-in v86 Linux machine, Work filter, command palette, reduced-motion and no-JS fallbacks.
-- Production build (11 pages), route sweep at desktop/mobile, axe-core 0 violations across all routes at 1280 and 390 px, keyboard/link checks and README/AGENTS documentation.
-- v2 committed on `redesign/astro-svelte`.
-
-Next:
-- Owner review of direction, copy and interaction choices.
-- Real-device/Safari/Firefox pass when possible; decide on open questions above.
-- Deployment/cutover planning only when explicitly asked.
+2. Work on `redesign/astro-svelte` unless the owner says otherwise.
+3. Make only the requested changes; preserve reviewed areas.
+4. Separate confirmed decisions from hypotheses and experiments.
+5. Keep this document updated when the owner confirms a meaningful direction or constraint.
+6. Use small, reviewable commits with descriptive messages.
+7. Do not merge the redesign branch into `master`, deploy it or perform a production cutover unless explicitly asked.
